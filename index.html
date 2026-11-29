@@ -526,6 +526,10 @@ if ("serviceWorker" in navigator) {
 </section>
 <section id="merchant" class="screen">
 <div class="notice"><button class="back" onclick="go('home')">رجوع</button><h2>تسجيل محل جديد</h2><p>سجّل بيانات المحل داخل مدينة السادات. سيظل المحل غير معتمد حتى تراجعه الإدارة.</p></div>
+<div class="notice" id="merchantMyShopsPanel" style="margin:12px 14px;border:1px solid #9bbcf0;border-radius:16px;text-align:right">
+<h2>محلاتي</h2><p class="small">المحلات المرتبطة بهذا الهاتف والحساب فقط. يمكنك تعديل بيانات المحل المعتمد.</p>
+<div id="merchantMyShopsStatus" class="small" aria-live="polite">جارٍ تحميل محلاتك...</div><div id="merchantMyShopsList"></div>
+</div>
 <form class="form" id="merchantForm" onsubmit="registerShop(event)">
 <label for="merchantName">اسم المحل</label><input id="merchantName" required maxlength="120" placeholder="اسم المحل">
 <label for="merchantPhone">رقم هاتف المحل</label><input id="merchantPhone" required inputmode="tel" pattern="01[0-9]{9}" maxlength="11" placeholder="01xxxxxxxxx">
@@ -764,6 +768,52 @@ async function ensureCustomerIdentity(){
 
 let riderDashboardRider=null,riderOrderPollTimer=null,riderAvailabilityTimer=null,riderSeenOrderKeys=new Set(),riderOrderPollingInitialized=false,riderLastPosition=null;
 
+async function refreshMerchantMyShops(){
+ const status=document.getElementById('merchantMyShopsStatus'),list=document.getElementById('merchantMyShopsList');
+ if(!status||!list)return;
+ try{
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال بقاعدة البيانات.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session||!session.user)throw new Error('افتح صفحة صاحب المحل من نفس الهاتف الذي سجلت منه.');
+  const shops=await sbRequest('shops?select=id,shop_name,phone,activity_type,address,is_registered,is_active,shop_code&owner_id=eq.'+encodeURIComponent(session.user.id)+'&order=created_at.desc');
+  status.textContent=shops.length?'عدد المحلات المرتبطة بحسابك: '+shops.length:'لا توجد محلات مرتبطة بهذا الحساب حتى الآن. يمكنك استخدام نموذج تسجيل محل جديد بالأسفل.';
+  list.innerHTML=shops.map(shop=>'<div class="record"><b>'+escapeText(shop.shop_name||'محل بدون اسم')+'</b><br>النشاط: '+escapeText(shop.activity_type||'—')+'<br>الهاتف: '+escapeText(shop.phone||'—')+'<br>العنوان: '+escapeText(shop.address||'—')+'<br>الحالة: '+(shop.is_active?'معتمد وظاهر للعملاء':shop.is_registered?'مسجل وموقوف':'قيد المراجعة')+(shop.shop_code?'<br>كود المحل: '+escapeText(shop.shop_code):'')+(shop.is_registered?'<div style="margin-top:8px"><button class="action secondary" type="button" onclick="openOwnerShopEdit('+Number(shop.id)+')">تعديل بيانات المحل</button></div>':'<div class="small">يمكن تعديل البيانات بعد اعتماد المحل.</div>')+'</div>').join('');
+ }catch(e){status.textContent='تعذر تحميل محلاتك: '+(e.message||'خطأ غير معروف');list.innerHTML='';}
+}
+async function openOwnerShopEdit(id){
+ try{
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال بقاعدة البيانات.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session||!session.user)throw new Error('انتهت جلسة صاحب المحل. افتح الصفحة من نفس الهاتف.');
+  const rows=await sbRequest('shops?select=id,shop_name,phone,activity_type,address,is_registered,owner_id&id=eq.'+encodeURIComponent(id));
+  const shop=rows&&rows[0];
+  if(!shop||shop.owner_id!==session.user.id)throw new Error('هذا المحل غير مرتبط بحسابك.');
+  if(!shop.is_registered)throw new Error('لا يمكن تعديل المحل قبل اعتماد الإدارة.');
+  const old=document.getElementById('ownerShopEditModal');if(old)old.remove();
+  document.body.insertAdjacentHTML('beforeend','<div id="ownerShopEditModal" style="position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto"><form onsubmit="saveOwnerShopDetails(event,'+Number(shop.id)+')" style="background:var(--card,#fff);color:var(--text,#222);width:min(100%,520px);max-height:92vh;overflow:auto;border-radius:16px;padding:18px"><h3>تعديل بيانات المحل</h3><label>اسم المحل</label><input id="ownerShopName" required maxlength="120" value="'+escapeText(shop.shop_name||'')+'" style="width:100%;margin:5px 0 12px"><label>رقم الهاتف</label><input id="ownerShopPhone" inputmode="tel" maxlength="11" value="'+escapeText(shop.phone||'')+'" style="width:100%;margin:5px 0 12px"><label>نشاط المحل</label><input id="ownerShopActivity" maxlength="80" value="'+escapeText(shop.activity_type||'')+'" style="width:100%;margin:5px 0 12px"><label>العنوان</label><textarea id="ownerShopAddress" maxlength="300" style="width:100%;margin:5px 0 12px">'+escapeText(shop.address||'')+'</textarea><div id="ownerShopEditStatus" class="small" style="margin:12px 0"></div><div class="row" style="gap:8px"><button class="action" type="submit">حفظ التعديلات</button><button class="action secondary" type="button" onclick="document.getElementById(\'ownerShopEditModal\').remove()">إلغاء</button></div></form></div>');
+ }catch(e){alert('تعذر فتح تعديل المحل: '+(e.message||'خطأ غير معروف'));}
+}
+async function saveOwnerShopDetails(event,id){
+ event.preventDefault();
+ const form=event.currentTarget,status=document.getElementById('ownerShopEditStatus');
+ const name=document.getElementById('ownerShopName').value.trim(),phone=document.getElementById('ownerShopPhone').value.trim();
+ const activity=document.getElementById('ownerShopActivity').value.trim(),address=document.getElementById('ownerShopAddress').value.trim();
+ if(!name){status.textContent='اسم المحل مطلوب.';return;}
+ if(phone&&!/^01[0-9]{9}$/.test(phone)){status.textContent='رقم الهاتف يجب أن يكون 11 رقمًا ويبدأ بـ 01.';return;}
+ try{
+  form.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='جارٍ التحقق من ملكية المحل وحفظ البيانات...';
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال بقاعدة البيانات.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session||!session.user)throw new Error('انتهت جلسة صاحب المحل.');
+  const own=await sbRequest('shops?select=id,owner_id,is_registered&id=eq.'+encodeURIComponent(id));
+  if(!own.length||own[0].owner_id!==session.user.id||!own[0].is_registered)throw new Error('لا تملك صلاحية تعديل هذا المحل أو أنه غير معتمد.');
+  const {error:saveError}=await sbClient.rpc('save_shop_owner_details',{p_shop_id:id,p_shop_name:name,p_phone:phone||null,p_activity_type:activity||null,p_address:address||null});
+  if(saveError)throw saveError;
+  status.textContent='تم حفظ بيانات المحل.';
+  const modal=document.getElementById('ownerShopEditModal');if(modal)modal.remove();
+  await refreshMerchantMyShops();
+ }catch(e){status.textContent='تعذر الحفظ: '+(e.message||'خطأ غير معروف');form.querySelectorAll('button').forEach(b=>b.disabled=false);}
+}
 async function refreshMerchantOrders(){
  const status=document.getElementById('merchantOrdersStatus'),box=document.getElementById('merchantOrders');
  if(!status||!box)return;
@@ -1034,7 +1084,7 @@ function renderSafinetScreen(id){
  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  target.classList.add('active');
  if(id==='customer'){ensureCustomerIdentity();loadCustomerCatalog();renderCustomerCart();loadDeliveryPricing().catch(()=>{});setTimeout(()=>{initDeliveryMap();if(deliveryMap)deliveryMap.invalidateSize();},250);}
- if(id==='merchant'){setTimeout(initMerchantMap,180);startMerchantOrderPolling();}
+ if(id==='merchant'){setTimeout(initMerchantMap,180);refreshMerchantMyShops();startMerchantOrderPolling();}
  if(id==='driver'){setTimeout(loadRiderDashboard,100);}
  if(id==='admin')showAdminAccess();
  if(id==='chat')openSafinetChat();
