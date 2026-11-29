@@ -73,8 +73,7 @@ BEGIN
       SET name = v_name,
           description = v_description,
           price = v_price,
-          image_path = v_image,
-          is_available = true
+          image_path = v_image
       WHERE id = v_product_id
         AND shop_id = p_shop_id;
 
