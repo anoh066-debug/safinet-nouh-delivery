@@ -136,3 +136,12 @@ BEGIN
   END IF;
 END;
 $function$;
+
+-- Restrict RPC execution to authenticated sessions; ownership is checked above.
+REVOKE ALL ON FUNCTION public.save_shop_products(bigint, jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_shop_products(bigint, jsonb) FROM anon;
+GRANT EXECUTE ON FUNCTION public.save_shop_products(bigint, jsonb) TO authenticated;
+
+REVOKE ALL ON FUNCTION public.save_shop_registration_images(bigint, text, text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.save_shop_registration_images(bigint, text, text[]) FROM anon;
+GRANT EXECUTE ON FUNCTION public.save_shop_registration_images(bigint, text, text[]) TO authenticated;
