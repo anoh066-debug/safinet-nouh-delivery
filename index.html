@@ -814,6 +814,94 @@ async function saveOwnerShopDetails(event,id){
   await refreshMerchantMyShops();
  }catch(e){status.textContent='تعذر الحفظ: '+(e.message||'خطأ غير معروف');form.querySelectorAll('button').forEach(b=>b.disabled=false);}
 }
+
+function ownerProductRowHtml(product,index){
+ const p=product||{};
+ return '<div class="record owner-product-row" data-product-id="'+(p.id?Number(p.id):'')+'" style="background:#f7faff">'+
+ '<b>'+(p.id?'منتج موجود #'+Number(p.id):'منتج جديد')+'</b>'+
+ '<label>اسم المنتج</label><input class="owner-product-name" maxlength="120" required value="'+escapeText(p.name||'')+'">'+
+ '<label>السعر بالجنيه</label><input class="owner-product-price" type="number" min="0" step="0.01" required value="'+(p.price==null?'':Number(p.price))+'">'+
+ '<label>الوصف</label><textarea class="owner-product-description" maxlength="500">'+escapeText(p.description||'')+'</textarea>'+
+ '<label>صورة المنتج '+(p.image_path?'(الصورة الحالية محفوظة إذا لم تختَر صورة جديدة)':'(مطلوبة للمنتج الجديد)')+'</label>'+
+ '<input class="owner-product-image" type="file" accept="image/jpeg,image/png,image/webp">'+
+ '<input class="owner-product-old-image" type="hidden" value="'+escapeText(p.image_path||'')+'">'+
+ '</div>';
+}
+async function openOwnerShopMediaEdit(id){
+ try{
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال بقاعدة البيانات.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session||!session.user)throw new Error('انتهت جلسة صاحب المحل.');
+  const shops=await sbRequest('shops?select=id,owner_id,is_registered,shop_name,storefront_image_path,product_image_paths&id=eq.'+encodeURIComponent(id));
+  const shop=shops&&shops[0];
+  if(!shop||shop.owner_id!==session.user.id||!shop.is_registered)throw new Error('لا تملك صلاحية تعديل صور هذا المحل أو أنه غير معتمد.');
+  const products=await sbRequest('products?select=id,shop_id,name,description,price,is_available,image_path&shop_id=eq.'+encodeURIComponent(id)+'&order=id.asc');
+  const old=document.getElementById('ownerShopMediaModal');if(old)old.remove();
+  const rows=products.map((p,i)=>ownerProductRowHtml(p,i)).join('');
+  document.body.insertAdjacentHTML('beforeend','<div id="ownerShopMediaModal" style="position:fixed;inset:0;z-index:10000;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto"><form id="ownerShopMediaForm" onsubmit="saveOwnerShopMedia(event,'+Number(id)+')" style="background:#fff;color:#17345d;width:min(100%,540px);max-height:94vh;overflow:auto;border-radius:16px;padding:16px"><h3>تعديل صور ومنتجات '+escapeText(shop.shop_name||'المحل')+'</h3><p class="small">لن تُحذف المنتجات القديمة. سيظل رقم كل منتج كما هو، ويمكنك إضافة منتجات جديدة.</p><label>صورة واجهة المحل</label><input id="ownerShopStorefrontFile" type="file" accept="image/jpeg,image/png,image/webp"><input id="ownerShopStorefrontOld" type="hidden" value="'+escapeText(shop.storefront_image_path||'')+'"><p class="small">اترك الحقل فارغًا للاحتفاظ بالصورة الحالية.</p><div id="ownerShopProductsRows">'+rows+'</div><button class="action secondary" type="button" onclick="addOwnerShopProductRow()">＋ إضافة منتج جديد</button><div id="ownerShopMediaStatus" class="small" style="margin:12px 0"></div><button class="action" type="submit">حفظ الصور والمنتجات</button><button class="action secondary" type="button" onclick="document.getElementById(\'ownerShopMediaModal\').remove()">إلغاء</button></form></div>');
+ }catch(e){alert('تعذر فتح تعديل الصور والمنتجات: '+(e.message||'خطأ غير معروف'));}
+}
+function addOwnerShopProductRow(){
+ const box=document.getElementById('ownerShopProductsRows');if(!box)return;
+ if(box.querySelectorAll('.owner-product-row').length>=100){alert('الحد الأقصى 100 منتج للمحل.');return;}
+ box.insertAdjacentHTML('beforeend',ownerProductRowHtml(null,box.children.length));
+}
+async function saveOwnerShopMedia(event,id){
+ event.preventDefault();
+ const form=event.currentTarget,status=document.getElementById('ownerShopMediaStatus');
+ const uploaded=[];
+ try{
+  const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  status.textContent='جارٍ التحقق من الملكية وتجهيز الصور...';
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال بقاعدة البيانات.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session||!session.user)throw new Error('انتهت جلسة صاحب المحل.');
+  const ownRows=await sbRequest('shops?select=id,owner_id,is_registered,storefront_image_path&id=eq.'+encodeURIComponent(id));
+  const own=ownRows&&ownRows[0];
+  if(!own||own.owner_id!==session.user.id||!own.is_registered)throw new Error('لا تملك صلاحية تعديل هذا المحل أو أنه غير معتمد.');
+  const existing=await sbRequest('products?select=id,shop_id,name,description,price,is_available,image_path&shop_id=eq.'+encodeURIComponent(id)+'&order=id.asc');
+  const rows=Array.from(form.querySelectorAll('.owner-product-row'));
+  if(rows.length>100)throw new Error('الحد الأقصى 100 منتج.');
+  const oldById=new Map(existing.map(p=>[String(p.id),p]));
+  const payload=[],productPaths=[];
+  for(let i=0;i<rows.length;i++){
+   const row=rows[i],rawId=row.dataset.productId||'',name=row.querySelector('.owner-product-name').value.trim();
+   const priceText=row.querySelector('.owner-product-price').value,price=Number(priceText);
+   const description=row.querySelector('.owner-product-description').value.trim();
+   const file=row.querySelector('.owner-product-image').files[0]||null;
+   const oldPath=row.querySelector('.owner-product-old-image').value||'';
+   if(name.length<2||name.length>120||priceText===''||!Number.isFinite(price)||price<0||description.length>500)throw new Error('راجع اسم وسعر ووصف المنتج رقم '+(i+1)+'.');
+   let imagePath=oldPath;
+   if(file){imagePath=await uploadShopRegistrationImage(id,file,'product-edit');uploaded.push(imagePath);}
+   if(!imagePath)throw new Error('اختر صورة للمنتج: '+name);
+   if(rawId){
+    const old=oldById.get(rawId);
+    if(!old||String(old.shop_id)!==String(id))throw new Error('تم رفض منتج لا يتبع هذا المحل.');
+   }
+   payload.push({...(rawId?{id:Number(rawId)}:{}),name,price,description,image_path:imagePath});
+   productPaths.push(imagePath);
+  }
+  const storefrontFile=document.getElementById('ownerShopStorefrontFile').files[0]||null;
+  let storefrontPath=own.storefront_image_path||'';
+  if(storefrontFile){storefrontPath=await uploadShopRegistrationImage(id,storefrontFile,'storefront-edit');uploaded.push(storefrontPath);}
+  if(!storefrontPath)throw new Error('صورة واجهة المحل غير موجودة. اختر صورة للواجهة.');
+  status.textContent='تم تجهيز الصور. جارٍ حفظ بيانات الصور والمنتجات...';
+  const {error:imageError}=await sbClient.rpc('save_shop_registration_images',{p_shop_id:id,p_storefront_path:storefrontPath,p_product_paths:productPaths});
+  if(imageError)throw imageError;
+  if(payload.length){
+   const {error:productsError}=await sbClient.rpc('save_shop_products',{p_shop_id:id,p_products:payload});
+   if(productsError)throw productsError;
+  }
+  status.textContent='تم حفظ صور المحل والمنتجات بنجاح.';
+  const modal=document.getElementById('ownerShopMediaModal');if(modal)modal.remove();
+  await refreshMerchantMyShops();
+ }catch(e){
+  if(uploaded.length){try{await sbClient.storage.from('shop-images').remove(uploaded);}catch(cleanupError){}}
+  status.textContent='تعذر الحفظ: '+(e.message||'خطأ غير معروف')+'. لم نحذف أي منتج قديم.';
+  form.querySelectorAll('button').forEach(b=>b.disabled=false);
+ }
+}
+
 async function refreshMerchantOrders(){
  const status=document.getElementById('merchantOrdersStatus'),box=document.getElementById('merchantOrders');
  if(!status||!box)return;
