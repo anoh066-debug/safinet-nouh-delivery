@@ -29,7 +29,6 @@ BEGIN
     FROM public.shops s
     WHERE s.id = p_shop_id
       AND s.owner_id = v_uid
-      AND s.is_registered = true
   ) THEN
     RAISE EXCEPTION 'غير مسموح بتعديل منتجات هذا المحل';
   END IF;
@@ -128,7 +127,7 @@ BEGIN
       product_image_paths = coalesce(p_product_paths, ARRAY[]::text[])
   WHERE id = p_shop_id
     AND owner_id = v_uid
-    AND is_registered = true;
+;
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'لا يمكن حفظ الصور لهذا المحل';
