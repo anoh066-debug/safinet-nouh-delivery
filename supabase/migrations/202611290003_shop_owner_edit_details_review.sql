@@ -11,7 +11,7 @@ create or replace function public.save_shop_owner_details(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_uid uuid := auth.uid();
