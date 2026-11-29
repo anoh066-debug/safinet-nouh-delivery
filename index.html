@@ -886,12 +886,8 @@ async function saveOwnerShopMedia(event,id){
   if(storefrontFile){storefrontPath=await uploadShopRegistrationImage(id,storefrontFile,'storefront-edit');uploaded.push(storefrontPath);}
   if(!storefrontPath)throw new Error('صورة واجهة المحل غير موجودة. اختر صورة للواجهة.');
   status.textContent='تم تجهيز الصور. جارٍ حفظ بيانات الصور والمنتجات...';
-  const {error:imageError}=await sbClient.rpc('save_shop_registration_images',{p_shop_id:id,p_storefront_path:storefrontPath,p_product_paths:productPaths});
-  if(imageError)throw imageError;
-  if(payload.length){
-   const {error:productsError}=await sbClient.rpc('save_shop_products',{p_shop_id:id,p_products:payload});
-   if(productsError)throw productsError;
-  }
+  const {error:bundleError}=await sbClient.rpc('save_shop_registration_bundle',{p_shop_id:id,p_storefront_path:storefrontPath,p_product_paths:productPaths,p_products:payload});
+  if(bundleError)throw bundleError;
   status.textContent='تم حفظ صور المحل والمنتجات بنجاح.';
   const modal=document.getElementById('ownerShopMediaModal');if(modal)modal.remove();
   await refreshMerchantMyShops();
@@ -1967,12 +1963,11 @@ async function registerShop(event){
     const item=productDetails[i],path=await uploadShopRegistrationImage(shopId,item.file,'product-'+(i+1));uploaded.push(path);productPaths.push(path);
     productsToSave.push({name:item.name,price:Number(item.price),description:item.description,image_path:path});
    }
-   const {error:imageSaveError}=await sbClient.rpc('save_shop_registration_images',{p_shop_id:shopId,p_storefront_path:storefrontPath,p_product_paths:productPaths});
-   if(imageSaveError)throw imageSaveError;
-   if(productsToSave.length){const {error:productsError}=await sbClient.rpc('save_shop_products',{p_shop_id:shopId,p_products:productsToSave});if(productsError)throw productsError;}
+   const {error:bundleError}=await sbClient.rpc('save_shop_registration_bundle',{p_shop_id:shopId,p_storefront_path:storefrontPath,p_product_paths:productPaths,p_products:productsToSave});
+   if(bundleError)throw bundleError;
   }catch(imageError){
-   if(uploaded.length)await sbClient.storage.from('shop-images').remove(uploaded).catch(()=>{});
-   throw new Error('تعذر حفظ صور أو بيانات المنتجات: '+(imageError.message||'خطأ غير معروف')+'. راجع البيانات وحاول مرة أخرى.');
+   // لا نحذف الصور تلقائيًا بعد الرفع؛ فقد تكون بياناتها ارتبطت بنجاح قبل ظهور خطأ اتصال.
+   throw new Error('تعذر حفظ صور أو بيانات المنتجات: '+(imageError.message||'خطأ غير معروف')+'. لم نحذف الصور المرفوعة تلقائيًا حفاظًا على أي مسارات محفوظة.');
   }
   form.reset();previewShopRegistrationImages();clearMerchantLocation();
   let shopCode='';try{const codeRows=await sbRequest('shops?select=shop_code&id=eq.'+encodeURIComponent(shopId));shopCode=codeRows[0]?.shop_code||'';}catch(e){}
@@ -2177,7 +2172,9 @@ const CUSTOMER_CATEGORIES=[
  {key:'cafe',icon:'☕',name:'كافيهات',hint:'مشروبات وجلسات'},
  {key:'pharmacy',icon:'💊',name:'صيدليات',hint:'الأدوية والاحتياجات الصحية'},
  {key:'clothes',icon:'👕',name:'ملابس وأحذية',hint:'ملابس وأحذية للجميع'},
- {key:'sweets',icon:'🍰',name:'حلويات ومخبوزات',hint:'حلويات ومخبوزات طازجة'},
+ {key:'bakery',icon:'🥖',name:'مخابز',hint:'مخبوزات وأرغفة طازجة'},
+ {key:'produce',icon:'🥬',name:'خضروات وفاكهة',hint:'خضار وفاكهة طازجة'},
+ {key:'sweets',icon:'🍰',name:'حلويات',hint:'حلويات متنوعة'},
  {key:'books',icon:'📚',name:'مكتبات وقرطاسية',hint:'أدوات مكتبية ومدرسية'},
  {key:'electronics',icon:'📱',name:'موبايلات وإلكترونيات',hint:'أجهزة وإكسسوارات تقنية'},
  {key:'malls',icon:'🏬',name:'مولات ومراكز تجارية',hint:'تسوق من أماكن متنوعة'},
@@ -2193,8 +2190,10 @@ function getCustomerCategory(activity){
  if(a.includes('سوبر')||a.includes('بقال'))return 'market';
  if(a.includes('صيدل'))return 'pharmacy';
  if(a.includes('كافيه'))return a.includes('مطاعم')?'review':'cafe';
+ if(a.includes('خضروات')||a.includes('خضار')||a.includes('فاكهة')||a.includes('فواكه'))return 'produce';
+ if(a.includes('مخبز')||a.includes('مخابز')||a.includes('مخبوزات'))return 'bakery';
  if(a.includes('ملابس')||a.includes('أحذية')||a.includes('احذية'))return 'clothes';
- if(a.includes('حلويات')||a.includes('مخبوزات')||a.includes('مخبز'))return a.includes('مطاعم')?'review':'sweets';
+ if(a.includes('حلويات'))return 'sweets';
  if(a.includes('مكتبات')||a.includes('قرطاسية'))return 'books';
  if(a.includes('موبايل')||a.includes('إلكترونيات')||a.includes('الكترونيات'))return 'electronics';
  if(a.includes('مولات')||a.includes('مراكز تجارية'))return 'malls';
