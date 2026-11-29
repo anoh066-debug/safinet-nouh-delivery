@@ -1564,7 +1564,10 @@ async function saveShopEdit(event,id){
    if(storefront){const p=await uploadShopRegistrationImage(id,storefront,'storefront-edit');uploaded.push(p);update.storefront_image_path=p;}
    if(products.length){const newPaths=[];for(let i=0;i<products.length;i++){const p=await uploadShopRegistrationImage(id,products[i],'product-edit-'+(i+1));uploaded.push(p);newPaths.push(p);}update.product_image_paths=newPaths;}
    await sbRequest('shops?id=eq.'+encodeURIComponent(id),'PATCH',update);
-  }catch(e){if(uploaded.length)await sbClient.storage.from('shop-images').remove(uploaded).catch(()=>{});throw e;}
+  }catch(e){
+   // لا نحذف الصور تلقائيًا عند فشل تحديث المحل؛ قد يكون تحديث قاعدة البيانات قد تم رغم انقطاع الاتصال.
+   throw e;
+  }
   alert('تم حفظ بيانات المحل والصور بنجاح.');
   const modal=document.getElementById('shopEditModal');if(modal)modal.remove();
   await renderRegisteredShops();await renderShopApprovals();
