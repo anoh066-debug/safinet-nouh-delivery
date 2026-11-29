@@ -896,7 +896,7 @@ async function saveOwnerShopMedia(event,id){
   const modal=document.getElementById('ownerShopMediaModal');if(modal)modal.remove();
   await refreshMerchantMyShops();
  }catch(e){
-  if(uploaded.length){try{await sbClient.storage.from('shop-images').remove(uploaded);}catch(cleanupError){}}
+  // لا نحذف الملفات المرفوعة عند فشل جزئي؛ فقد تكون إحدى عمليات الحفظ قد ربطت بها بالفعل.
   status.textContent='تعذر الحفظ: '+(e.message||'خطأ غير معروف')+'. لم نحذف أي منتج قديم.';
   form.querySelectorAll('button').forEach(b=>b.disabled=false);
  }
