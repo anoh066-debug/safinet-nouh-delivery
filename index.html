@@ -354,6 +354,58 @@ async function shareApp(){
   const field=document.createElement('textarea');field.value=shareData.url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const copied=document.execCommand('copy');field.remove();alert(copied?'تم نسخ رابط التطبيق. ابعته لأصحابك.':'انسخ رابط التطبيق يدويًا: '+shareData.url);
  }catch(e){if(e&&e.name==='AbortError')return;alert('تعذرت المشاركة الآن. رابط التطبيق: '+shareData.url);}
 }
+
+function specialRequestStatusLabel(status){
+ const labels={new:'طلب جديد - بانتظار الإدارة',quoted:'تم تحديد السعر - بانتظار موافقتك',accepted:'وافق العميل - يمكن للإدارة استكمال الترتيب',declined:'رفض العميل السعر',completed:'تم الاستكمال',cancelled:'ملغي'};
+ return labels[status]||status||'—';
+}
+async function loadMySpecialRequests(){
+ const box=document.getElementById('mySpecialRequests');if(!box)return;
+ try{
+  if(!initSupabaseAuth())throw new Error('تعذر الاتصال.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;
+  if(!session){box.textContent='افتح حساب العميل أولاً.';return;}
+  const rows=await sbRequest('special_requests?select=id,item_name,quantity,details,delivery_address,status,quoted_price,admin_note,created_at&order=created_at.desc');
+  box.innerHTML=rows.length?rows.map(x=>'<div class="record"><b>طلب خاص #'+escapeText(x.id)+'</b><br>المطلوب: '+escapeText(x.item_name)+' — '+escapeText(x.quantity)+'<br>الحالة: <b>'+escapeText(specialRequestStatusLabel(x.status))+'</b>'+(x.quoted_price!==null?'<br>السعر: <b>'+Number(x.quoted_price).toFixed(2)+' جنيه</b>':'')+(x.admin_note?'<br>رد الإدارة: '+escapeText(x.admin_note):'')+(x.status==='quoted'?'<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="action" onclick="decideSpecialRequest('+Number(x.id)+',true)">أوافق على السعر</button><button type="button" class="action secondary" onclick="decideSpecialRequest('+Number(x.id)+',false)">أرفض السعر</button></div>':'')+'</div>').join(''):'لا توجد طلبات خاصة حتى الآن.';
+ }catch(e){box.textContent='تعذر تحميل طلباتك: '+(e.message||'خطأ');}
+}
+async function submitSpecialRequest(){
+ const button=document.getElementById('submitSpecialRequestButton'),feedback=document.getElementById('specialRequestFeedback');
+ const value=id=>(document.getElementById(id)?.value||'').trim();
+ const data={customer_name:value('specialCustomerName'),customer_phone:value('specialCustomerPhone'),item_name:value('specialItemName'),quantity:value('specialQuantity'),details:value('specialDetails'),delivery_address:value('specialDeliveryAddress')};
+ if(data.customer_name.length<2){feedback.textContent='اكتب اسمك بالكامل.';return;}
+ if(!/^01[0-9]{9}$/.test(data.customer_phone)){feedback.textContent='اكتب رقم هاتف صحيحًا مكونًا من 11 رقمًا.';return;}
+ if(data.item_name.length<2||!data.quantity||data.delivery_address.length<5){feedback.textContent='اكتب الحاجة والكمية وعنوان التسليم.';return;}
+ if(button.disabled)return;button.disabled=true;button.textContent='جارٍ إرسال الطلب...';feedback.textContent='جارٍ تأمين حسابك وإرسال الطلب للإدارة...';
+ try{
+  if(!await ensureCustomerIdentity())throw new Error('تعذر تجهيز حساب العميل.');
+  const {data:{session},error}=await sbClient.auth.getSession();if(error)throw error;if(!session)throw new Error('لم يتم تأمين حساب العميل.');
+  const rows=await sbRequest('special_requests','POST',{customer_user_id:session.user.id,...data});
+  if(!rows||!rows.length)throw new Error('لم يتم تأكيد حفظ الطلب.');
+  feedback.textContent='تم إرسال طلبك الخاص للإدارة بنجاح. رقم الطلب: '+rows[0].id;
+  ['specialItemName','specialQuantity','specialDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  await loadMySpecialRequests();
+ }catch(e){feedback.textContent='تعذر إرسال الطلب: '+(e.message||'خطأ في الاتصال.');}
+ finally{button.disabled=false;button.textContent='إرسال الطلب الخاص للإدارة';}
+}
+async function decideSpecialRequest(id,accept){
+ if(!confirm(accept?'هل توافق على السعر الذي حددته الإدارة؟':'هل تريد رفض السعر المعروض؟'))return;
+ try{
+  await sbRequest('rpc/customer_decide_special_request','POST',{p_request_id:id,p_accept:accept});
+  alert(accept?'تم تسجيل موافقتك. ستتواصل الإدارة معك لاستكمال الترتيب.':'تم تسجيل رفض السعر.');
+  await loadMySpecialRequests();
+ }catch(e){alert('تعذر تسجيل ردك: '+(e.message||'خطأ'));}
+}
+async function quoteSpecialRequest(id){
+ const priceText=prompt('اكتب السعر الإجمالي الذي سيعرض على العميل بالجنيه:');if(priceText===null)return;
+ const price=Number(priceText.replace(',','.'));if(!Number.isFinite(price)||price<=0){alert('اكتب سعرًا صحيحًا أكبر من صفر.');return;}
+ const note=prompt('اكتب ردًا أو تفاصيل للعميل (اختياري):')||'';
+ try{
+  await sbRequest('rpc/admin_quote_special_request','POST',{p_request_id:id,p_price:price,p_note:note});
+  alert('تم إرسال عرض السعر إلى حساب العميل.');
+  await renderOrders();
+ }catch(e){alert('تعذر حفظ عرض السعر: '+(e.message||'خطأ'));}
+}
 function showMyOrders(){
  const box=document.getElementById('myOrders'); if(!box)return;
  const rows=getLocalOrders();
@@ -468,6 +520,21 @@ if ("serviceWorker" in navigator) {
 
 <div class="notice"><h2>المحلات التجارية</h2><p>تصفح المحلات واختر منتجاتك. بياناتك ومكان التسليم هتدخلهم عند إتمام الطلب فقط.</p><div id="customerIdentityStatus" class="small" aria-live="polite">جارٍ تجهيز حساب العميل...</div><div id="customerOrdersStatus" class="small" aria-live="polite">جارٍ تجهيز متابعة الطلبات...</div><button class="action secondary" type="button" style="display:none" onclick="chatReturnScreen='customer';go('chat')">💬 الدردشة والمجتمع</button><div id="shopCatalog" class="small" aria-live="polite">جارٍ تحميل المحلات المعتمدة...</div></div>
 
+<div class="notice" id="specialRequestPanel" style="margin:12px 14px;border:1px solid #e6b86b;border-radius:16px;background:#fffaf0">
+<h2>🛍️ اطلب حاجة مش موجودة في المحلات</h2>
+<p class="small">اكتب الحاجة التي تبحث عنها، والإدارة ستبحث عنها وتعرض عليك السعر. لن يتم الشراء أو إرسال مندوب إلا بعد موافقتك.</p>
+<div class="form" style="padding:0">
+<label for="specialCustomerName">اسم العميل</label><input id="specialCustomerName" maxlength="120" placeholder="اسمك بالكامل">
+<label for="specialCustomerPhone">رقم الهاتف</label><input id="specialCustomerPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx">
+<label for="specialItemName">ما الحاجة التي تريدها؟</label><input id="specialItemName" maxlength="160" placeholder="اسم المنتج أو الطلب">
+<label for="specialQuantity">الكمية</label><input id="specialQuantity" maxlength="80" placeholder="مثال: 2 قطعة أو 1 كيلو">
+<label for="specialDetails">تفاصيل إضافية (اختياري)</label><textarea id="specialDetails" rows="3" maxlength="1500" placeholder="النوع أو المقاس أو الماركة أو أي تفاصيل"></textarea>
+<label for="specialDeliveryAddress">عنوان التسليم</label><textarea id="specialDeliveryAddress" rows="2" maxlength="500" placeholder="المنطقة والشارع ورقم العقار وأقرب علامة مميزة"></textarea>
+<button class="action" id="submitSpecialRequestButton" type="button" onclick="submitSpecialRequest()">إرسال الطلب الخاص للإدارة</button>
+<div id="specialRequestFeedback" class="small" aria-live="polite"></div>
+</div>
+<h3>طلباتي الخاصة</h3><div id="mySpecialRequests" class="small">جارٍ تحميل طلباتك...</div>
+</div>
 <div class="notice" style="margin:12px 14px;border:1px solid #9bbcf0;border-radius:16px">
 <h2>سلة مشترياتك</h2><div id="cartItems" class="small">السلة فارغة.</div><div class="row" style="justify-content:space-between;margin-top:12px"><b>إجمالي المشتريات</b><b id="cartTotal">0 جنيه</b></div>
 </div>
@@ -755,6 +822,7 @@ async function ensureCustomerIdentity(){
   const customerRows=await sbRequest('customers?select=customer_code&auth_user_id=eq.'+encodeURIComponent(session.user.id));
   show(customerRows.length&&customerRows[0].customer_code?'تم تجهيز حساب العميل تلقائيًا على هذا الجهاز. كود العميل: '+customerRows[0].customer_code:'تم تجهيز حساب العميل تلقائيًا على هذا الجهاز.');
   startCustomerOrderPolling();
+  loadMySpecialRequests().catch(()=>{});
   return true;
  }catch(e){
   show('تعذر تجهيز حساب العميل تلقائيًا: '+(e.message||'تحقق من الاتصال ثم أعد فتح صفحة العميل.'));
@@ -1716,9 +1784,10 @@ async function renderOrders(){
  try{
   await requireAdminSession();box.textContent='جارٍ تحميل الطلبات...';
   const local=(typeof getLocalOrders==='function'?getLocalOrders():[]);
-  const [cloud,deliveryOrders]=await Promise.all([
+  const [cloud,deliveryOrders,specialRequests]=await Promise.all([
    sbRequest('orders?select=*&order=created_at.desc'),
-   sbRequest('delivery_orders?select=*&order=created_at.desc')
+   sbRequest('delivery_orders?select=*&order=created_at.desc'),
+   sbRequest('special_requests?select=*&order=created_at.desc')
   ]);
   const field=(o,...keys)=>{for(const k of keys){const v=o&&o[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '—';};
   const [events,deliveryEvents,riders]=await Promise.all([
@@ -1737,7 +1806,8 @@ async function renderOrders(){
    const rider=riderMap[String(x.rider_id)],history=(deliveryEventMap[String(x.id)]||[]).map(e=>'<div class="small">• '+escapeText(e.details||e.event_type)+' — '+escapeText(e.actor_name||e.actor_role)+' ('+escapeText(e.actor_role)+') — '+escapeText(e.created_at?new Date(e.created_at).toLocaleString('ar-EG'):'')+'</div>').join('');
    return '<div class="record"><b>طلب توصيل #'+escapeText(field(x,'id'))+'</b><br>العميل: '+escapeText(field(x,'customer_name'))+'<br>الهاتف: '+escapeText(field(x,'contact_phone'))+'<br>نقطة الاستلام: '+escapeText(field(x,'pickup_name'))+' — '+escapeText(field(x,'pickup_address'))+'<br>المحل المرتبط: '+escapeText(field(x,'shop_id'))+'<br>التوصيل: '+escapeText(field(x,'delivery_address'))+'<br>التفاصيل: '+escapeText(field(x,'order_details'))+'<br>الحالة: <b>'+escapeText(field(x,'status'))+'</b><br>المندوب: '+escapeText(rider?(rider.full_name+' — '+(rider.rider_code||rider.phone||'')):'—')+(history?'<hr><b>سجل حركة الطلب</b>'+history:'<br><small>لم تُسجل إجراءات إضافية على هذا الطلب بعد.</small>')+'<br><small>'+escapeText(field(x,'created_at'))+'</small></div>';
   }).join('');
-  box.innerHTML='<h3>الطلبات المحفوظة على هذا الهاتف ('+local.length+')</h3><button type="button" class="action secondary" onclick="clearSafinetLocalOrders()" style="margin:8px 0 12px">حذف الطلبات المحفوظة على هذا الهاتف</button>'+(localHtml||'<p>لا توجد طلبات محلية.</p>')+'<h3>طلبات المتجر ('+cloud.length+')</h3>'+(cloudHtml||'<p>لا توجد طلبات متجر.</p>')+'<h3>طلبات التوصيل ('+deliveryOrders.length+')</h3>'+(deliveryHtml||'<p>لا توجد طلبات توصيل.</p>');
+  const specialHtml=specialRequests.map(x=>'<div class="record"><b>طلب خاص #'+escapeText(x.id)+'</b><br>العميل: '+escapeText(x.customer_name)+'<br>الهاتف: '+escapeText(x.customer_phone)+'<br>المطلوب: '+escapeText(x.item_name)+'<br>الكمية: '+escapeText(x.quantity)+'<br>التفاصيل: '+escapeText(x.details||'—')+'<br>عنوان التسليم: '+escapeText(x.delivery_address)+'<br>الحالة: <b>'+escapeText(specialRequestStatusLabel(x.status))+'</b><br>السعر المعروض: '+(x.quoted_price===null?'لم يحدد بعد':Number(x.quoted_price).toFixed(2)+' جنيه')+(x.admin_note?'<br>رد الإدارة: '+escapeText(x.admin_note):'')+(x.status==='new'||x.status==='quoted'?'<br><button type="button" class="action secondary" onclick="quoteSpecialRequest('+Number(x.id)+')">تحديد / تحديث السعر والرد</button>':'')+'<br><small>'+escapeText(x.created_at?new Date(x.created_at).toLocaleString('ar-EG'):'')+'</small></div>').join('');
+  box.innerHTML='<h3>الطلبات الخاصة ('+specialRequests.length+')</h3>'+(specialHtml||'<p>لا توجد طلبات خاصة حتى الآن.</p>')+'<h3>الطلبات المحفوظة على هذا الهاتف ('+local.length+')</h3><button type="button" class="action secondary" onclick="clearSafinetLocalOrders()" style="margin:8px 0 12px">حذف الطلبات المحفوظة على هذا الهاتف</button>'+(localHtml||'<p>لا توجد طلبات محلية.</p>')+'<h3>طلبات المتجر ('+cloud.length+')</h3>'+(cloudHtml||'<p>لا توجد طلبات متجر.</p>')+'<h3>طلبات التوصيل ('+deliveryOrders.length+')</h3>'+(deliveryHtml||'<p>لا توجد طلبات توصيل.</p>');
  }catch(e){box.textContent='تعذر تحميل الطلبات: '+(e.message||'خطأ غير معروف');}
 }
 
