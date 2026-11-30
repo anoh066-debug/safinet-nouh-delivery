@@ -369,13 +369,25 @@ async function loadMySpecialRequests(){
   box.innerHTML=rows.length?rows.map(x=>'<div class="record"><b>طلب خاص #'+escapeText(x.id)+'</b><br>المطلوب: '+escapeText(x.item_name)+' — '+escapeText(x.quantity)+'<br>الحالة: <b>'+escapeText(specialRequestStatusLabel(x.status))+'</b>'+(x.quoted_price!==null?'<br>السعر: <b>'+Number(x.quoted_price).toFixed(2)+' جنيه</b>':'')+(x.admin_note?'<br>رد الإدارة: '+escapeText(x.admin_note):'')+(x.status==='quoted'?'<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="action" onclick="decideSpecialRequest('+Number(x.id)+',true)">أوافق على السعر</button><button type="button" class="action secondary" onclick="decideSpecialRequest('+Number(x.id)+',false)">أرفض السعر</button></div>':'')+'</div>').join(''):'لا توجد طلبات خاصة حتى الآن.';
  }catch(e){box.textContent='تعذر تحميل طلباتك: '+(e.message||'خطأ');}
 }
+function addSpecialRequestItem(){
+ const wrap=document.getElementById('specialRequestItems');if(!wrap)return;
+ const n=wrap.querySelectorAll('.special-request-item').length+1;
+ const row=document.createElement('div');row.className='special-request-item';row.style.cssText='border:1px solid #e6d3ad;border-radius:12px;padding:10px;margin:8px 0';
+ row.innerHTML='<label>الصنف '+n+'</label><input class="special-item-name" maxlength="160" placeholder="اكتب اسم الحاجة"><label>الكمية</label><input class="special-item-quantity" maxlength="80" placeholder="مثال: 2 قطعة أو 1 كيلو"><button type="button" class="action secondary" style="margin-top:8px" onclick="this.parentElement.remove()">حذف الصنف</button>';
+ wrap.appendChild(row);
+}
 async function submitSpecialRequest(){
  const button=document.getElementById('submitSpecialRequestButton'),feedback=document.getElementById('specialRequestFeedback');
  const value=id=>(document.getElementById(id)?.value||'').trim();
- const data={customer_name:value('specialCustomerName'),customer_phone:value('specialCustomerPhone'),item_name:value('specialItemName'),quantity:value('specialQuantity'),details:value('specialDetails'),delivery_address:value('specialDeliveryAddress')};
+ const itemRows=Array.from(document.querySelectorAll('#specialRequestItems .special-request-item'));
+ const items=itemRows.map(row=>({name:row.querySelector('.special-item-name')?.value.trim()||'',quantity:row.querySelector('.special-item-quantity')?.value.trim()||''})).filter(x=>x.name||x.quantity);
+ const data={customer_name:value('specialCustomerName'),customer_phone:value('specialCustomerPhone'),item_name:items.map((x,i)=>(i+1)+'. '+x.name).join(String.fromCharCode(10)),quantity:items.map((x,i)=>(i+1)+'. '+x.quantity).join(String.fromCharCode(10)),details:value('specialDetails'),delivery_address:value('specialDeliveryAddress')};
  if(data.customer_name.length<2){feedback.textContent='اكتب اسمك بالكامل.';return;}
  if(!/^01[0-9]{9}$/.test(data.customer_phone)){feedback.textContent='اكتب رقم هاتف صحيحًا مكونًا من 11 رقمًا.';return;}
- if(data.item_name.length<2||!data.quantity||data.delivery_address.length<5){feedback.textContent='اكتب الحاجة والكمية وعنوان التسليم.';return;}
+ if(!items.length||items.some(x=>x.name.length<2||!x.quantity)){feedback.textContent='اكتب اسم وكمية كل صنف، أو احذف الصنف الفارغ.';return;}
+ if(data.delivery_address.length<5){feedback.textContent='اكتب عنوان التوصيل بالتفصيل.';return;}
+ if(!specialRequestCoords){feedback.textContent='حدد موقع التوصيل على الخريطة أولاً.';return;}
+ data.details=(data.details?data.details+String.fromCharCode(10):'')+'إحداثيات موقع التوصيل: '+specialRequestCoords.lat.toFixed(6)+', '+specialRequestCoords.lon.toFixed(6);
  if(button.disabled)return;button.disabled=true;button.textContent='جارٍ إرسال الطلب...';feedback.textContent='جارٍ تأمين حسابك وإرسال الطلب للإدارة...';
  try{
   if(!await ensureCustomerIdentity())throw new Error('تعذر تجهيز حساب العميل.');
@@ -383,7 +395,10 @@ async function submitSpecialRequest(){
   const rows=await sbRequest('special_requests','POST',{customer_user_id:session.user.id,...data});
   if(!rows||!rows.length)throw new Error('لم يتم تأكيد حفظ الطلب.');
   feedback.textContent='تم إرسال طلبك الخاص للإدارة بنجاح. رقم الطلب: '+rows[0].id;
-  ['specialItemName','specialQuantity','specialDetails'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('specialRequestItems').innerHTML='<div class="special-request-item" style="border:1px solid #e6d3ad;border-radius:12px;padding:10px;margin:8px 0"><label>الصنف الأول</label><input class="special-item-name" maxlength="160" placeholder="اكتب اسم الحاجة"><label>الكمية</label><input class="special-item-quantity" maxlength="80" placeholder="مثال: 2 قطعة أو 1 كيلو"></div>';
+  ['specialDetails','specialDeliveryAddress','specialMapSearch'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  specialRequestCoords=null;if(specialRequestMarker&&specialRequestMap)specialRequestMap.removeLayer(specialRequestMarker);specialRequestMarker=null;
+  const mapStatus=document.getElementById('specialRequestMapStatus');if(mapStatus)mapStatus.textContent='اضغط على الخريطة لتحديد نقطة التوصيل أو ابحث عن عنوان.';
   await loadMySpecialRequests();
  }catch(e){feedback.textContent='تعذر إرسال الطلب: '+(e.message||'خطأ في الاتصال.');}
  finally{button.disabled=false;button.textContent='إرسال الطلب الخاص للإدارة';}
@@ -518,23 +533,33 @@ if ("serviceWorker" in navigator) {
 <section id="customer" class="screen">
 <button class="back" onclick="go('home')">رجوع</button>
 
-<div class="notice"><h2>المحلات التجارية</h2><p>تصفح المحلات واختر منتجاتك. بياناتك ومكان التسليم هتدخلهم عند إتمام الطلب فقط.</p><div id="customerIdentityStatus" class="small" aria-live="polite">جارٍ تجهيز حساب العميل...</div><div id="customerOrdersStatus" class="small" aria-live="polite">جارٍ تجهيز متابعة الطلبات...</div><button class="action secondary" type="button" style="display:none" onclick="chatReturnScreen='customer';go('chat')">💬 الدردشة والمجتمع</button><div id="shopCatalog" class="small" aria-live="polite">جارٍ تحميل المحلات المعتمدة...</div></div>
+<div class="notice"><div id="customerIdentityStatus" class="small" aria-live="polite">جارٍ تجهيز حساب العميل...</div><div id="customerOrdersStatus" class="small" aria-live="polite">جارٍ تجهيز متابعة الطلبات...</div><button class="action secondary" type="button" style="display:none" onclick="chatReturnScreen='customer';go('chat')">💬 الدردشة والمجتمع</button></div><div id="customerOrdersStatus" class="small" aria-live="polite">جارٍ تجهيز متابعة الطلبات...</div><button class="action secondary" type="button" style="display:none" onclick="chatReturnScreen='customer';go('chat')">💬 الدردشة والمجتمع</button><div id="shopCatalog" class="small" aria-live="polite">جارٍ تحميل المحلات المعتمدة...</div></div>
 
 <div class="notice" id="specialRequestPanel" style="margin:12px 14px;border:1px solid #e6b86b;border-radius:16px;background:#fffaf0">
-<h2>🛍️ اطلب حاجة مش موجودة في المحلات</h2>
-<p class="small">اكتب الحاجة التي تبحث عنها، والإدارة ستبحث عنها وتعرض عليك السعر. لن يتم الشراء أو إرسال مندوب إلا بعد موافقتك.</p>
+<h2>🛍️ اطلب الحاجة اللي أنت عايزها من أي مكان</h2>
+<p class="small">اكتب كل الأصناف والكميات التي تريدها. الإدارة ستبحث عنها وتحدد السعر، ولن يتم الشراء أو إرسال مندوب إلا بعد موافقتك على العرض.</p>
 <div class="form" style="padding:0">
 <label for="specialCustomerName">اسم العميل</label><input id="specialCustomerName" maxlength="120" placeholder="اسمك بالكامل">
 <label for="specialCustomerPhone">رقم الهاتف</label><input id="specialCustomerPhone" inputmode="numeric" maxlength="11" placeholder="01xxxxxxxxx">
-<label for="specialItemName">ما الحاجة التي تريدها؟</label><input id="specialItemName" maxlength="160" placeholder="اسم المنتج أو الطلب">
-<label for="specialQuantity">الكمية</label><input id="specialQuantity" maxlength="80" placeholder="مثال: 2 قطعة أو 1 كيلو">
-<label for="specialDetails">تفاصيل إضافية (اختياري)</label><textarea id="specialDetails" rows="3" maxlength="1500" placeholder="النوع أو المقاس أو الماركة أو أي تفاصيل"></textarea>
-<label for="specialDeliveryAddress">عنوان التسليم</label><textarea id="specialDeliveryAddress" rows="2" maxlength="500" placeholder="المنطقة والشارع ورقم العقار وأقرب علامة مميزة"></textarea>
+<div id="specialRequestItems"><div class="special-request-item" style="border:1px solid #e6d3ad;border-radius:12px;padding:10px;margin:8px 0"><label>الصنف الأول</label><input class="special-item-name" maxlength="160" placeholder="اكتب اسم الحاجة"><label>الكمية</label><input class="special-item-quantity" maxlength="80" placeholder="مثال: 2 قطعة أو 1 كيلو"></div></div>
+<button class="action secondary" type="button" onclick="addSpecialRequestItem()">＋ إضافة صنف</button>
+<label for="specialDetails">تفاصيل إضافية (اختياري)</label><textarea id="specialDetails" rows="3" maxlength="1500" placeholder="أي تفاصيل مهمة عن الأصناف"></textarea>
+<label for="specialDeliveryAddress">عنوان التوصيل النهائي</label><textarea id="specialDeliveryAddress" rows="2" maxlength="500" placeholder="المنطقة والشارع ورقم العقار وأقرب علامة مميزة"></textarea>
+<label>حدد مكان التوصيل على الخريطة</label>
+<div class="row" style="gap:8px;flex-wrap:wrap"><button class="action secondary" type="button" onclick="useSpecialRequestLocation()">استخدم موقعي الحالي</button><button class="action secondary" type="button" onclick="searchSpecialRequestLocation()">ابحث عن العنوان</button></div>
+<input id="specialMapSearch" maxlength="250" placeholder="اكتب المنطقة أو الشارع للبحث على الخريطة">
+<div id="specialRequestMap" style="height:260px;border-radius:14px;margin-top:8px;background:#eaf2ff"></div>
+<div id="specialRequestMapStatus" class="small" aria-live="polite">اضغط على الخريطة لتحديد نقطة التوصيل أو ابحث عن عنوان.</div>
 <button class="action" id="submitSpecialRequestButton" type="button" onclick="submitSpecialRequest()">إرسال الطلب الخاص للإدارة</button>
 <div id="specialRequestFeedback" class="small" aria-live="polite"></div>
 </div>
 <h3>طلباتي الخاصة</h3><div id="mySpecialRequests" class="small">جارٍ تحميل طلباتك...</div>
 </div>
+<details class="notice" id="customerShopsSection" style="margin:12px 14px;border:1px solid #9bbcf0;border-radius:16px;text-align:right">
+<summary style="cursor:pointer;font-weight:bold;color:#073b91;padding:4px">المحلات التجارية</summary>
+<p>جاري تحديث قوائم المحلات التجارية التي تم التعاقد معها</p>
+<div id="shopCatalog" class="small" aria-live="polite">جاري تحديث قوائم المحلات التجارية التي تم التعاقد معها</div>
+</details>
 <div class="notice" style="margin:12px 14px;border:1px solid #9bbcf0;border-radius:16px">
 <h2>سلة مشترياتك</h2><div id="cartItems" class="small">السلة فارغة.</div><div class="row" style="justify-content:space-between;margin-top:12px"><b>إجمالي المشتريات</b><b id="cartTotal">0 جنيه</b></div>
 </div>
@@ -708,6 +733,7 @@ if ("serviceWorker" in navigator) {
   window.scrollTo(0,0);
   if(destination==='driver'&&typeof loadRiderDashboard==='function')setTimeout(loadRiderDashboard,100);
   if(destination==='customer'){
+    if(typeof initSpecialRequestMap==='function')setTimeout(initSpecialRequestMap,250);
    
    if(typeof ensureCustomerIdentity==='function')ensureCustomerIdentity();
    if(typeof loadCustomerCatalog==='function')loadCustomerCatalog();
@@ -1918,6 +1944,41 @@ window.addEventListener('load',()=>{const c=getSB();if(document.getElementById('
 
 
 let deliveryMap, routeLayer, pickupMarker, dropMarker;
+let specialRequestMap=null,specialRequestMarker=null,specialRequestCoords=null;
+function initSpecialRequestMap(){
+ const el=document.getElementById('specialRequestMap');if(!el||!window.L)return;
+ if(!specialRequestMap){
+  specialRequestMap=L.map(el).setView([30.36,30.53],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(specialRequestMap);
+  specialRequestMap.on('click',e=>setSpecialRequestMapPoint({lat:e.latlng.lat,lon:e.latlng.lng}));
+ }
+ setTimeout(()=>specialRequestMap.invalidateSize(),150);
+}
+function setSpecialRequestMapPoint(point){
+ specialRequestCoords={lat:Number(point.lat),lon:Number(point.lon)};
+ if(!specialRequestMap)initSpecialRequestMap();
+ if(specialRequestMarker)specialRequestMap.removeLayer(specialRequestMarker);
+ specialRequestMarker=L.marker([specialRequestCoords.lat,specialRequestCoords.lon],{draggable:true}).addTo(specialRequestMap).bindPopup('عنوان توصيل الطلب الخاص').openPopup();
+ specialRequestMarker.on('dragend',()=>{const p=specialRequestMarker.getLatLng();specialRequestCoords={lat:p.lat,lon:p.lng};updateSpecialRequestMapStatus();});
+ specialRequestMap.setView([specialRequestCoords.lat,specialRequestCoords.lon],16);updateSpecialRequestMapStatus();
+}
+function updateSpecialRequestMapStatus(){
+ const box=document.getElementById('specialRequestMapStatus');
+ if(box&&specialRequestCoords)box.textContent='تم تحديد موقع التوصيل: '+specialRequestCoords.lat.toFixed(5)+', '+specialRequestCoords.lon.toFixed(5)+' — يمكنك تحريك العلامة لضبطه.';
+}
+async function searchSpecialRequestLocation(){
+ const q=(document.getElementById('specialMapSearch')?.value||'').trim(),status=document.getElementById('specialRequestMapStatus');
+ if(!q){if(status)status.textContent='اكتب المنطقة أو الشارع أولاً.';return;}
+ if(status)status.textContent='جارٍ البحث عن العنوان على الخريطة...';
+ try{const point=await geocodeAddress(q);initSpecialRequestMap();setSpecialRequestMapPoint(point);}
+ catch(e){if(status)status.textContent=e.message||'لم نعثر على العنوان. اضغط على الخريطة لتحديده.';}
+}
+function useSpecialRequestLocation(){
+ const status=document.getElementById('specialRequestMapStatus');
+ if(status)status.textContent='جارٍ تحديد موقعك الحالي...';
+ if(!navigator.geolocation){if(status)status.textContent='تحديد الموقع غير مدعوم. اضغط على الخريطة يدويًا.';return;}
+ navigator.geolocation.getCurrentPosition(p=>{initSpecialRequestMap();setSpecialRequestMapPoint({lat:p.coords.latitude,lon:p.coords.longitude});},e=>{if(status)status.textContent=e.code===1?'اسمح للتطبيق باستخدام الموقع أو حدد النقطة يدويًا.':'تعذر تحديد موقعك؛ اضغط على الخريطة يدويًا.';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
 let merchantMap=null,merchantMapMarker=null,merchantShopCoords=null;
 let merchantOrderPollTimer=null,merchantSeenOrderStates=new Map(),merchantOrderPollingInitialized=false;
 let customerOrderPollTimer=null,customerOrderStates=new Map(),customerOrderPollingInitialized=false;
