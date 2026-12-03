@@ -48,7 +48,7 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 .shop-image-help{font-size:12px;color:#526581;line-height:1.7;margin:4px 0 8px}
 .shop-image-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
 .shop-image-preview img{width:100%;height:92px;object-fit:cover;border-radius:10px;border:1px solid #b8cbed;background:#eef4ff}
-.rider-tracking-panel{margin:12px 14px;padding:14px;background:#fff;border:1px solid #b8cbed;border-radius:14px;text-align:right}.rider-tracking-map{height:300px;border-radius:12px;background:#eaf2ff;margin:10px 0}.tracking-status{font-size:13px;color:#526581;line-height:1.8}.merchant-map-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.merchant-map-actions button{flex:1;min-width:140px}.merchant-map-box{height:260px;border-radius:14px;border:1px solid #b8cbed;margin-top:8px;background:#eaf2ff;overflow:hidden}
+.customer-rider-map{height:230px;min-height:180px;border:1px solid #b8cbed;border-radius:12px;margin:10px 0;overflow:hidden;background:#eef4ff;text-align:center;padding:8px;box-sizing:border-box}.rider-tracking-panel{margin:12px 14px;padding:14px;background:#fff;border:1px solid #b8cbed;border-radius:14px;text-align:right}.rider-tracking-map{height:300px;border-radius:12px;background:#eaf2ff;margin:10px 0}.tracking-status{font-size:13px;color:#526581;line-height:1.8}.merchant-map-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.merchant-map-actions button{flex:1;min-width:140px}.merchant-map-box{height:260px;border-radius:14px;border:1px solid #b8cbed;margin-top:8px;background:#eaf2ff;overflow:hidden}
 .shop-approval-images{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .shop-approval-images img{width:100%;height:130px;object-fit:cover;border-radius:10px;border:1px solid #b8cbed;background:#eef4ff}
 
@@ -941,6 +941,27 @@ function startMerchantOrderPolling(){
  merchantSeenOrderStates=new Map();merchantOrderPollingInitialized=false;refreshMerchantOrders();
  merchantOrderPollTimer=setInterval(refreshMerchantOrders,8000);
 }
+const customerTrackingMaps=new Map();
+async function renderCustomerTrackingMaps(orders){
+ customerTrackingMaps.forEach(m=>{try{m.remove();}catch(_){}});customerTrackingMaps.clear();
+ const active=orders.filter(o=>o.rider_id&&!trackingOrderFinished(o.status));
+ for(const o of active){
+  const id='customerRiderMap-'+o.kind+'-'+String(o.id).replace(/[^a-zA-Z0-9_-]/g,'');
+  const el=document.getElementById(id);if(!el)continue;
+  try{
+   const locations=await sbRequest('rider_locations?select=latitude,longitude,updated_at&order_id=eq.'+encodeURIComponent(o.id)+'&order=updated_at.desc&limit=1');
+   if(!locations.length){el.textContent='لم يصل موقع المندوب بعد. تأكد أن المندوب فعّل مشاركة الموقع.';continue;}
+   const loc=locations[0],lat=Number(loc.latitude),lon=Number(loc.longitude);
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)){el.textContent='بيانات الموقع غير صالحة.';continue;}
+   if(typeof L==='undefined'){el.textContent='الخريطة غير متاحة حاليًا على هذا الجهاز.';continue;}
+   const map=L.map(el).setView([lat,lon],15);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+   L.marker([lat,lon]).addTo(map).bindPopup('موقع المندوب').openPopup();
+   customerTrackingMaps.set(id,map);
+   el.insertAdjacentHTML('beforeend','<div class="small">آخر تحديث: '+escapeText(loc.updated_at?new Date(loc.updated_at).toLocaleTimeString('ar-EG'):'غير معروف')+'</div>');
+  }catch(e){el.textContent='تعذر عرض الموقع حاليًا؛ قد تكون صلاحية قراءة موقع هذا الطلب غير مفعّلة.';}
+ }
+}
 async function refreshCustomerOrders(){
  const box=document.getElementById('customerOrdersStatus');if(!box)return;
  const active=document.querySelector('.screen.active');if(document.hidden||(active&&active.id!=='customer'))return;
@@ -951,8 +972,8 @@ async function refreshCustomerOrders(){
   if(!customers.length){box.textContent='لا توجد طلبات مرتبطة بحساب العميل على هذا الجهاز حتى الآن.';return;}
   const customerId=encodeURIComponent(customers[0].id);
   const [rows,deliveryRows]=await Promise.all([
-   sbRequest('orders?select=id,status,created_at,shop_name,delivery_address,rider_code,customer_id&customer_id=eq.'+customerId+'&order=created_at.desc'),
-   sbRequest('delivery_orders?select=id,status,created_at,pickup_name,pickup_address,delivery_address,customer_id&customer_id=eq.'+customerId+'&order=created_at.desc')
+   sbRequest('orders?select=id,status,created_at,shop_name,delivery_address,rider_code,rider_id,customer_id&customer_id=eq.'+customerId+'&order=created_at.desc'),
+   sbRequest('delivery_orders?select=id,status,created_at,pickup_name,pickup_address,delivery_address,rider_id,customer_id&customer_id=eq.'+customerId+'&order=created_at.desc')
   ]);
   const next=new Map();let changed=false;
   [...rows.map(o=>({...o,kind:'store'})),...deliveryRows.map(o=>({...o,kind:'delivery'}))].forEach(o=>{const key=o.kind+':'+o.id,state=String(o.status||'جديد');if(customerOrderPollingInitialized&&(!customerOrderStates.has(key)||customerOrderStates.get(key)!==state))changed=true;next.set(key,state);});
@@ -964,9 +985,10 @@ async function refreshCustomerOrders(){
   const map={};events.forEach(e=>(map['store:'+e.order_id]??=[]).push(e));deliveryEvents.forEach(e=>(map['delivery:'+e.delivery_order_id]??=[]).push(e));
   const render=(o,kind)=>{
    const history=(map[kind+':'+o.id]||[]).map(e=>'<div class="small">• '+escapeText(e.details||'تحديث')+' — '+escapeText(e.actor_name||e.actor_role)+' — '+escapeText(e.created_at?new Date(e.created_at).toLocaleString('ar-EG'):'')+'</div>').join('');
-   return '<div class="record">طلب #'+escapeText(o.id)+' — <b>'+escapeText(o.status||'جديد')+'</b><br>'+(kind==='store'?'المحل: '+escapeText(o.shop_name||'—'):'الاستلام: '+escapeText((o.pickup_name||'')+' — '+(o.pickup_address||'')))+'<br>التسليم: '+escapeText(o.delivery_address||'—')+(o.rider_code?'<br>كود المندوب: '+escapeText(o.rider_code):'')+(history?'<hr><b>تحديثات الطلب</b>'+history:'')+'</div>';
+   const active=!trackingOrderFinished(o.status)&&!!o.rider_id;const mapId='customerRiderMap-'+kind+'-'+String(o.id).replace(/[^a-zA-Z0-9_-]/g,'');return '<div class="record">طلب #'+escapeText(o.id)+' — <b>'+escapeText(o.status||'جديد')+'</b><br>'+(kind==='store'?'المحل: '+escapeText(o.shop_name||'—'):'الاستلام: '+escapeText((o.pickup_name||'')+' — '+(o.pickup_address||'')))+'<br>التسليم: '+escapeText(o.delivery_address||'—')+(o.rider_code?'<br>كود المندوب: '+escapeText(o.rider_code):'')+(active?'<hr><b>موقع المندوب</b><div id="'+mapId+'" class="customer-rider-map" data-order-id="'+escapeText(o.id)+'">جارٍ تحميل موقع المندوب...</div>':'')+(history?'<hr><b>تحديثات الطلب</b>'+history:'')+'</div>';
   };
   box.innerHTML=(rows.length?'<b>طلبات المنتجات:</b>'+rows.map(o=>render(o,'store')).join(''):'')+(deliveryRows.length?'<b>طلبات التوصيل:</b>'+deliveryRows.map(o=>render(o,'delivery')).join(''):'')||'لا توجد طلبات مرتبطة بحساب العميل على هذا الجهاز حتى الآن.';
+  await renderCustomerTrackingMaps([...rows.map(o=>({...o,kind:'store'})),...deliveryRows.map(o=>({...o,kind:'delivery'}))]);
  }catch(e){box.textContent='تعذر تحديث حالة الطلبات: '+(e.message||'خطأ في الاتصال');}
 }
 function startCustomerOrderPolling(){
