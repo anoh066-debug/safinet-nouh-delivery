@@ -956,9 +956,8 @@ async function renderCustomerTrackingMaps(orders){
    if(typeof L==='undefined'){el.textContent='الخريطة غير متاحة حاليًا على هذا الجهاز.';continue;}
    const map=L.map(el).setView([lat,lon],15);
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-   L.marker([lat,lon]).addTo(map).bindPopup('موقع المندوب').openPopup();
+   L.marker([lat,lon]).addTo(map).bindPopup('موقع المندوب — آخر تحديث: '+escapeText(loc.updated_at?new Date(loc.updated_at).toLocaleTimeString('ar-EG'):'غير معروف')).openPopup();
    customerTrackingMaps.set(id,map);
-   el.insertAdjacentHTML('beforeend','<div class="small">آخر تحديث: '+escapeText(loc.updated_at?new Date(loc.updated_at).toLocaleTimeString('ar-EG'):'غير معروف')+'</div>');
   }catch(e){el.textContent='تعذر عرض الموقع حاليًا؛ قد تكون صلاحية قراءة موقع هذا الطلب غير مفعّلة.';}
  }
 }
