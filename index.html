@@ -27,6 +27,13 @@
 #home .home-footer a{color:#075eb5;text-decoration:none;font-weight:700}
 .hit{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .back{position:absolute;top:12px;right:12px;background:#073b91;color:white;border:0;border-radius:22px;padding:10px 16px;font-size:15px;z-index:3}
+/* زر موحد للعودة إلى الصفحة الرئيسية من جميع الشاشات الداخلية */
+#safinetHomeButton{position:fixed;right:14px;bottom:18px;z-index:99980;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 16px;border:1px solid #ffffffb8;border-radius:26px;background:#073b91;color:#fff;font:700 14px Tahoma,Arial,sans-serif;box-shadow:0 3px 14px #001b4380;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#safinetHomeButton[hidden]{display:none!important}
+#safinetHomeButton:focus-visible{outline:3px solid #ffdf57;outline-offset:3px}
+#safinetHomeButton .home-icon{font-size:19px;line-height:1}
+@media(max-width:360px){#safinetHomeButton{right:10px;bottom:12px;min-height:44px;padding:8px 13px}}
+
 #safinetPushToggle{position:fixed;top:9px;left:9px;z-index:99990;border:1px solid #ffffff80;border-radius:20px;padding:7px 12px;background:#073b91;color:#fff;font:700 12px Tahoma,Arial,sans-serif;box-shadow:0 2px 9px #001b4380;cursor:pointer;min-height:34px}#safinetPushToggle.enabled{background:#087a45}#safinetPushToggle:disabled{opacity:.7;cursor:wait}
 .notice{padding:18px;text-align:center;background:#fff}
 h2{margin:8px 0;color:#073b91}p{line-height:1.8}
@@ -743,6 +750,7 @@ if ("serviceWorker" in navigator) {
   try{history.pushState({safinetScreen:destination},'',location.pathname+location.search+'#'+destination);}catch(e){}
   document.querySelectorAll('.screen').forEach(function(screen){screen.classList.remove('active');});
   target.classList.add('active');
+ updateSafinetHomeButton();
   window.scrollTo(0,0);
   if(destination==='driver'&&typeof loadRiderDashboard==='function')setTimeout(loadRiderDashboard,100);
   if(destination==='customer'){
@@ -2491,6 +2499,32 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
  });
 })();
+</script>
+
+<script>
+/* زر الرئيسية الموحد: يظهر داخل الصفحات ويختفي في الصفحة الرئيسية */
+function updateSafinetHomeButton(){
+ const button=document.getElementById('safinetHomeButton');
+ const active=document.querySelector('.screen.active');
+ if(button)button.hidden=!active||active.id==='home';
+}
+function installSafinetHomeButton(){
+ if(!document.getElementById('safinetHomeButton')){
+  const button=document.createElement('button');
+  button.id='safinetHomeButton';button.type='button';button.hidden=true;
+  button.setAttribute('aria-label','العودة إلى الصفحة الرئيسية');
+  button.innerHTML='<span class="home-icon" aria-hidden="true">⌂</span><span>الرئيسية</span>';
+  button.addEventListener('click',()=>{if(typeof go==='function')go('home');});
+  document.body.appendChild(button);
+ }
+ updateSafinetHomeButton();
+ const observer=new MutationObserver(records=>{
+  if(records.some(record=>record.attributeName==='class'))updateSafinetHomeButton();
+ });
+ document.querySelectorAll('.screen').forEach(screen=>observer.observe(screen,{attributes:true,attributeFilter:['class']}));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installSafinetHomeButton,{once:true});
+else installSafinetHomeButton();
 </script>
 </body>
 </html>
