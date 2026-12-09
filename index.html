@@ -1262,7 +1262,7 @@ async function enableSafinetPush(role){
  if(!sub.keys||!sub.keys.p256dh||!sub.keys.auth)throw new Error('تعذر قراءة بيانات اشتراك الإشعارات من الهاتف.');
  const {error:saveError}=await client.from('push_subscriptions').upsert({
   user_id:session.user.id,role,endpoint:sub.endpoint,p256dh:sub.keys.p256dh,auth:sub.keys.auth,user_agent:navigator.userAgent,updated_at:new Date().toISOString()
- },{onConflict:'endpoint'});
+ },{onConflict:'endpoint,user_id'});
  if(saveError)throw saveError;
 }
 async function toggleSafinetPush(){
