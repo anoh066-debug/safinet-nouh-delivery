@@ -27,7 +27,7 @@
 #home .home-footer a{color:#075eb5;text-decoration:none;font-weight:700}
 .hit{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .back{position:absolute;top:12px;right:12px;background:#073b91;color:white;border:0;border-radius:22px;padding:10px 16px;font-size:15px;z-index:3}
-#safinetPushToggle{position:fixed;top:9px;left:9px;z-index:99990;border:1px solid #ffffff80;border-radius:20px;padding:7px 12px;background:#073b91;color:#fff;font:700 12px Tahoma,Arial,sans-serif;box-shadow:0 2px 9px #001b4380;cursor:pointer;min-height:34px}#safinetPushToggle.enabled{background:#087a45}#safinetPushToggle:disabled{opacity:.7;cursor:wait}
+#safinetPushToggle{position:absolute;top:12px;left:12px;z-index:99990;border:1px solid #ffffff80;border-radius:20px;padding:7px 12px;background:#073b91;color:#fff;font:700 12px Tahoma,Arial,sans-serif;box-shadow:0 2px 9px #001b4380;cursor:pointer;min-height:34px}#safinetPushToggle.enabled{background:#087a45}#safinetPushToggle:disabled{opacity:.7;cursor:wait}
 .notice{padding:18px;text-align:center;background:#fff}
 h2{margin:8px 0;color:#073b91}p{line-height:1.8}
 .form{padding:20px;display:grid;gap:12px}
@@ -510,8 +510,8 @@ if ("serviceWorker" in navigator) {
 </head>
 <body>
 <main class="app">
-<button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعار</button>
 <section id="home" class="screen active">
+<button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعارات</button>
 <div class="home-poster">
 <img src="/home-screen.jpg.jpg" alt="واجهة سفينة نوح دليفري - العميل والمندوب وأصحاب المحلات">
 <button class="poster-hit poster-merchant" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
@@ -1231,28 +1231,12 @@ async function safinetPushClient(role){
 }
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
- let active=false;
- try{
-  const role=currentSafinetPushRole();
-  if(role&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&Notification.permission==='granted'){
-   const registration=await navigator.serviceWorker.getRegistration('/');
-   const subscription=registration&&await registration.pushManager.getSubscription();
-   if(subscription&&initSupabaseAuth()){
-    const client=role==='admin'?adminClient:sbClient;
-    if(role==='admin')await verifyAdminSession();
-    const {data:{session},error}=await client.auth.getSession();if(error)throw error;
-    if(session&&session.user){
-     const {data,error:lookupError}=await client.from('push_subscriptions').select('id').eq('endpoint',subscription.endpoint).maybeSingle();
-     if(lookupError)throw lookupError;
-     active=!!data;
-    }
-   }
-  }
- }catch(e){}
- button.textContent=active?'إيقاف الإشعار':'تفعيل الإشعار';
- button.classList.toggle('enabled',active);
- button.setAttribute('aria-pressed',active?'true':'false');
+ const allowed='Notification'in window&&Notification.permission==='granted';
+ button.textContent=allowed?'الإشعارات مفعّلة على الجهاز':'تفعيل الإشعارات';
+ button.classList.toggle('enabled',allowed);
+ button.setAttribute('aria-pressed',allowed?'true':'false');
 }
+
 async function syncSafinetPushForRole(role){
  try{
   if(!['customer','merchant','driver'].includes(role))return;
@@ -1283,40 +1267,25 @@ async function enableSafinetPush(role){
 }
 async function toggleSafinetPush(){
  const button=document.getElementById('safinetPushToggle');if(!button||button.disabled)return;
- const role=currentSafinetPushRole();
- if(!role){alert('افتح حساب العميل أو المندوب أو المحل أو الإدارة أولاً، ثم استخدم زر الإشعار الموجود أعلى الشاشة.');return;}
+ if(!document.getElementById('home')?.classList.contains('active'))return;
  button.disabled=true;
  try{
-  // اطلب إذن الهاتف مباشرة من ضغطة المستخدم قبل أي اتصال أو انتظار غير متزامن.
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
-  if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من نافذة أذونات الموقع في Chrome.');
+  if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من أذونات الموقع في Chrome.');
   if(Notification.permission!=='granted'){
-   const permissionRequest=Notification.requestPermission();
-   const permission=await permissionRequest;
-   if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح» حتى يتم التفعيل.');
+   const permission=await Notification.requestPermission();
+   if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح».');
   }
-  const {client,session}=await safinetPushClient(role);
-  const registration=await navigator.serviceWorker.getRegistration('/');
-  const subscription=registration&&await registration.pushManager.getSubscription();
-  let ownSubscription=null;
-  if(subscription){
-   const {data,error}=await client.from('push_subscriptions').select('id').eq('endpoint',subscription.endpoint).maybeSingle();
-   if(error)throw error;
-   ownSubscription=data;
-  }
-  if(subscription&&ownSubscription){
-   const {error}=await client.from('push_subscriptions').delete().eq('endpoint',subscription.endpoint);
-   if(error)throw error;
-   const removed=await subscription.unsubscribe();
-   if(!removed)throw new Error('لم يؤكد الهاتف إيقاف الاشتراك. حاول مرة أخرى.');
-   alert('تم إيقاف إشعارات هذا الجهاز.');
-  }else{
-   await enableSafinetPush(role);
-   alert('تم تفعيل إشعارات الهاتف لهذا الحساب.');
-  }
- }catch(e){alert('تعذر تغيير الإشعار: '+(e.message||'تحقق من إذن الإشعارات والاتصال.'));}
+  let registration=await navigator.serviceWorker.getRegistration('/');
+  if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.ready;
+  button.textContent='تم السماح بالإشعارات';
+  button.classList.add('enabled');
+  alert('تم السماح بالإشعارات على هذا الجهاز. ادخل بعد ذلك إلى حسابك لتسجيل اشتراكه تلقائياً.');
+ }catch(e){alert('تعذر تفعيل الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
  finally{button.disabled=false;await updateSafinetPushToggle();}
 }
+
 document.addEventListener('DOMContentLoaded',()=>{
  updateSafinetPushToggle();
  const observer=new MutationObserver(()=>updateSafinetPushToggle());
