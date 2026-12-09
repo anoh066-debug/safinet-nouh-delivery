@@ -1146,7 +1146,7 @@ function renderSafinetScreen(id){
  if(id==='admin')showAdminAccess();
  if(id==='chat')openSafinetChat();
  // إذا سبق للمستخدم السماح بإشعارات Chrome، سجّل/حدّث اشتراك هذا الحساب تلقائياً عند فتح قسمه.
- if(['customer','merchant','driver'].includes(id))setTimeout(()=>syncSafinetPushForRole(id),350);
+ if(['customer','merchant','driver','admin'].includes(id))setTimeout(()=>syncSafinetPushForRole(id),350);
  window.scrollTo(0,0);
 }
 function go(id){
@@ -1239,7 +1239,7 @@ async function updateSafinetPushToggle(){
 
 async function syncSafinetPushForRole(role){
  try{
-  if(!['customer','merchant','driver'].includes(role))return;
+  if(!['customer','merchant','driver','admin'].includes(role))return;
   if(!('Notification'in window)||Notification.permission!=='granted')return;
   await enableSafinetPush(role);
   await updateSafinetPushToggle();
