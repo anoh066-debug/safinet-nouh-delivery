@@ -1260,7 +1260,7 @@ async function setupSafinetPush(){
   });
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||'تعذر تهيئة الإشعارات.');
-  if(box)box.textContent='تم تجهيز مفاتيح الإشعارات الآمنة بنجاح. فعّل الإشعارات بعد ذلك من حساب كل مستخدم.';
+  if(box)box.textContent='تم تجهيز مفاتيح الإشعارات الآمنة بنجاح. سيُسجَّل اشتراك كل حساب تلقائياً عند فتح قسمه بعد تفعيل زر الصفحة الرئيسية، دون زر داخلي.';
  }catch(e){if(box)box.textContent='تعذر التجهيز: '+(e.message||'خطأ غير معروف');}
 }
 function currentSafinetPushRole(){
@@ -1330,7 +1330,7 @@ async function toggleSafinetPush(){
   await navigator.serviceWorker.ready;
   button.textContent='تم السماح بالإشعارات';
   button.classList.add('enabled');
-  alert('تم السماح بالإشعارات على هذا الجهاز. ادخل بعد ذلك إلى حسابك لتسجيل اشتراكه تلقائياً.');
+  alert('تم تفعيل إذن الإشعارات من الزر الرئيسي. سيتم تسجيل اشتراك كل حساب تلقائياً عند فتح قسمه، دون الحاجة إلى زر إشعارات داخلي.');
  }catch(e){alert('تعذر تفعيل الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
  finally{button.disabled=false;await updateSafinetPushToggle();}
 }
