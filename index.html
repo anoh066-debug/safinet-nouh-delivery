@@ -258,6 +258,42 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 .invoice-summary{margin-top:14px;padding:12px;border-radius:14px;background:#f3f7fc}.invoice-grand-total{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:12px;border-top:2px solid #cbdced;color:#073b91;font-size:17px;font-weight:bold}.invoice-grand-total b{font-size:21px;color:#087a45}
 .invoice-payment{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 2px;color:#526b86;font-size:12px}.invoice-payment b{color:#17345d}.invoice-print{width:100%;margin-top:8px}.invoice-note{display:block;text-align:center;color:#8292a5;font-size:10px;margin-top:10px}
 @media print{body{background:#fff!important}.app{max-width:none;box-shadow:none}body *{visibility:hidden!important}#invoicePreview,#invoicePreview *{visibility:visible!important}#invoicePreview{display:block!important;position:absolute;inset:0;width:100%;margin:0!important;border:0!important;box-shadow:none!important}#invoicePreview .invoice-print{display:none!important}}
+
+/* واجهة سفينة نوح 2027 — تصميم حديث مع الحفاظ على وظائف الأدوار */
+#home.screen.active{min-height:100vh;min-height:100dvh;padding:0 0 22px;background:
+ radial-gradient(ellipse at 90% 0%,rgba(31,173,210,.24),transparent 34%),
+ radial-gradient(ellipse at 0% 35%,rgba(244,164,59,.16),transparent 32%),
+ linear-gradient(155deg,#071a35 0%,#0b3158 54%,#075b83 100%);color:#fff;overflow:hidden}
+#home.screen::before{background-size:min(62vw,270px) auto;opacity:.045}
+#home .home2027{position:relative;z-index:2;padding:18px 16px 22px}
+#home .home2027-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+#home .home2027-brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:17px}
+#home .home2027-mark{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffd27b,#f49a35);color:#12345a;font-size:23px;box-shadow:0 7px 18px #0003}
+#home .year-chip{border:1px solid #f6c87588;border-radius:99px;padding:7px 12px;color:#ffda91;font-size:12px;font-weight:800;letter-spacing:.5px;background:#ffffff0d}
+#home .home2027-hero{position:relative;padding:21px 18px 19px;border:1px solid #ffffff20;border-radius:25px;background:linear-gradient(135deg,#ffffff18,#ffffff08);box-shadow:0 14px 34px #00142d45;overflow:hidden}
+#home .home2027-hero:after{content:"2027";position:absolute;left:-8px;bottom:-27px;font-size:94px;font-weight:900;line-height:1;color:#ffffff0a;pointer-events:none}
+#home .home2027-kicker{color:#ffcf7c;font-size:12px;font-weight:800;margin-bottom:9px}
+#home .home2027-hero h1{margin:0 0 8px;color:#fff;font-size:27px;line-height:1.5;font-weight:900}
+#home .home2027-hero p{margin:0;color:#d6e8f5;font-size:13px;line-height:1.9;max-width:310px}
+#home .home2027-section-title{margin:22px 2px 11px;color:#fff;font-size:16px;font-weight:800}
+#home .home2027-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home .home2027-role{min-height:111px;padding:14px 13px;border:1px solid #ffffff22;border-radius:19px;text-align:right;color:#fff;background:linear-gradient(145deg,#ffffff1c,#ffffff0b);box-shadow:0 7px 18px #00142d26;cursor:pointer;font:inherit;touch-action:manipulation;transition:transform .16s ease,border-color .16s ease}
+#home .home2027-role:active{transform:scale(.975)}
+#home .home2027-role .role-icon{display:grid;place-items:center;width:37px;height:37px;margin-bottom:8px;border-radius:12px;background:#ffffff1c;font-size:20px}
+#home .home2027-role strong{display:block;font-size:15px;color:#fff}
+#home .home2027-role small{display:block;margin-top:4px;color:#c8ddeb;font-size:11px;line-height:1.6}
+#home .home2027-role.customer{border-color:#57c5e566}
+#home .home2027-role.driver{border-color:#72d4a366}
+#home .home2027-role.merchant{border-color:#f5bd6866}
+#home .home2027-role.admin{border-color:#b5a0f166}
+#home #safinetPushToggle{position:static;display:block;width:100%;min-height:46px;margin:17px 0 0;padding:11px 14px;border:1px solid #8fd7e7;border-radius:14px;background:linear-gradient(100deg,#087da3,#09618c);color:#fff;font-size:14px;box-shadow:0 7px 18px #00142d30}
+#home #safinetPushToggle.enabled{background:linear-gradient(100deg,#087b55,#075b45);border-color:#72d8ad}
+#home .home2027-install{display:block;width:100%;min-height:46px;margin:10px 0 0;padding:11px 14px;border:0;border-radius:14px;background:linear-gradient(100deg,#f7b84e,#f28b32);color:#173451;font-size:14px;font-weight:900;box-shadow:0 7px 18px #00142d30}
+#home .home2027-footer{padding:12px 8px 0;text-align:center;color:#c5d9e8;font-size:11px;line-height:1.9}
+#home .home2027-footer button{border:0;background:none;color:#ffcf7c;font:inherit;font-weight:800;text-decoration:underline;padding:5px}
+@media(max-width:350px){#home .home2027{padding:14px 12px 18px}#home .home2027-hero h1{font-size:23px}#home .home2027-role{min-height:103px;padding:11px}}
+@media(prefers-reduced-motion:reduce){#home .home2027-role{transition:none}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -511,16 +547,27 @@ if ("serviceWorker" in navigator) {
 <body>
 <main class="app">
 <section id="home" class="screen active">
-<button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعارات</button>
-<div class="home-poster">
-<img src="/home-screen.jpg.jpg" alt="واجهة سفينة نوح دليفري - العميل والمندوب وأصحاب المحلات">
-<button class="poster-hit poster-merchant" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
-<button class="poster-hit poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
-<button class="poster-hit poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
-<button class="poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
-<button class="poster-phone" type="button" aria-label="اتصل بإدارة التطبيق" onclick="window.location.href='tel:01094881059'"></button>
+<div class="home2027">
+ <div class="home2027-top">
+  <div class="home2027-brand"><span class="home2027-mark" aria-hidden="true">✦</span><span>سفينة نوح دليفري</span></div>
+  <span class="year-chip">إصدار 2027</span>
+ </div>
+ <div class="home2027-hero">
+  <div class="home2027-kicker">معاكم في 2027</div>
+  <h1>طلباتك من السادات<br>لحد باب بيتك</h1>
+  <p>اكتشف المحلات القريبة، اطلب بسهولة، وتابع توصيل طلبك في مكان واحد.</p>
+ </div>
+ <h2 class="home2027-section-title">اختار طريقة الدخول</h2>
+ <div class="home2027-roles">
+  <button class="home2027-role customer" type="button" onclick="go('customer')"><span class="role-icon" aria-hidden="true">🛍️</span><strong>العميل</strong><small>تصفح المحلات واطلب احتياجاتك</small></button>
+  <button class="home2027-role driver" type="button" onclick="go('driver')"><span class="role-icon" aria-hidden="true">🛵</span><strong>مندوب التوصيل</strong><small>استقبل الطلبات وتابع مشاويرك</small></button>
+  <button class="home2027-role merchant" type="button" onclick="go('merchant')"><span class="role-icon" aria-hidden="true">🏪</span><strong>صاحب المحل</strong><small>اعرض محلك واستقبل طلبات العملاء</small></button>
+  <button class="home2027-role admin" type="button" onclick="go('admin')"><span class="role-icon" aria-hidden="true">⚙️</span><strong>إدارة التطبيق</strong><small>إدارة وتشغيل سفينة نوح</small></button>
+ </div>
+ <button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعارات</button>
+ <button class="home2027-install" id="installAppButton" type="button" onclick="shareOrInstallApp()">مشاركة التطبيق وتثبيته</button>
+ <div class="home2027-footer">سفينة نوح دليفري · مدينة السادات<br><button type="button" onclick="window.location.href='tel:01094881059'">التواصل مع الإدارة: 01094881059</button></div>
 </div>
-<div class="home-actions"><button class="action" id="installAppButton" type="button" onclick="shareOrInstallApp()">مشاركة التطبيق وتثبيته</button></div>
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
  <div class="share-install-panel">
