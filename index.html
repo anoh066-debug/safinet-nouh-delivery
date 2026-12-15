@@ -1281,18 +1281,27 @@ async function safinetPushClient(role){
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
  const allowed='Notification'in window&&Notification.permission==='granted';
- button.textContent=allowed?'إذن الإشعارات مسموح على الجهاز':'تفعيل الإشعارات';
+ const state=button.dataset.subscriptionStatus||'';
+ button.textContent=!allowed?'تفعيل الإشعارات':state==='saved'?'الإشعارات مسجلة لهذا الحساب':state==='pending'?'جارٍ تسجيل اشتراك الحساب…':state==='error'?'الإذن مسموح — تعذر تسجيل الحساب':'إذن الهاتف مسموح — افتح حسابك لتسجيله';
  button.classList.toggle('enabled',allowed);
+ button.classList.toggle('push-error',state==='error');
  button.setAttribute('aria-pressed',allowed?'true':'false');
 }
 
 async function syncSafinetPushForRole(role){
+ const button=document.getElementById('safinetPushToggle');
  try{
   if(!['customer','merchant','driver','admin'].includes(role))return;
   if(!('Notification'in window)||Notification.permission!=='granted')return;
+  if(button){button.dataset.subscriptionStatus='pending';button.dataset.subscriptionRole=role;button.title='جارٍ تسجيل اشتراك الإشعارات لهذا الحساب.';updateSafinetPushToggle();}
   await enableSafinetPush(role);
+  if(button){button.dataset.subscriptionStatus='saved';button.dataset.subscriptionRole=role;button.title='تم حفظ اشتراك الإشعارات لهذا الحساب بنجاح.';}
   await updateSafinetPushToggle();
- }catch(e){console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);const button=document.getElementById('safinetPushToggle');if(button){button.dataset.subscriptionStatus='error';button.title='إذن الهاتف مسموح، لكن لم يتم حفظ اشتراك هذا الحساب.';}}
+ }catch(e){
+  console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);
+  if(button){button.dataset.subscriptionStatus='error';button.dataset.subscriptionRole=role;button.title='إذن الهاتف مسموح، لكن لم يتم حفظ اشتراك هذا الحساب: '+(e&&e.message?e.message:'خطأ غير معروف');}
+  await updateSafinetPushToggle();
+ }
 }
 async function enableSafinetPush(role){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
