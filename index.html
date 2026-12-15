@@ -1353,9 +1353,21 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 function initSupabaseAuth(){
  const c=getSB();if(!c.url||!c.key||!window.supabase)return false;
- if(!sbClient){sbClient=window.supabase.createClient(c.url,c.key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true,storageKey:'safinet-user-auth'}});}
- if(!adminClient){adminClient=window.supabase.createClient(c.url,c.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'safinet-admin-auth'}});
- adminClient.auth.onAuthStateChange((event,session)=>{adminSession=session||null;if(event==='PASSWORD_RECOVERY'){adminRecoveryMode=true;showAdminRecoveryPanel();}if(event==='SIGNED_OUT'){adminSession=null;const w=document.getElementById('adminWorkspace');if(w)w.style.display='none';}});}
+ if(!sbClient){
+  sbClient=window.supabase.createClient(c.url,c.key,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true,storageKey:'safinet-user-auth'}});
+  sbClient.auth.onAuthStateChange((event)=>{
+   if(event==='SIGNED_IN')setTimeout(()=>{const role=currentSafinetPushRole();if(['customer','merchant','driver'].includes(role))syncSafinetPushForRole(role);},0);
+  });
+ }
+ if(!adminClient){
+  adminClient=window.supabase.createClient(c.url,c.key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'safinet-admin-auth'}});
+  adminClient.auth.onAuthStateChange((event,session)=>{
+   adminSession=session||null;
+   if(event==='PASSWORD_RECOVERY'){adminRecoveryMode=true;showAdminRecoveryPanel();}
+   if(event==='SIGNED_OUT'){adminSession=null;const w=document.getElementById('adminWorkspace');if(w)w.style.display='none';}
+   if(event==='SIGNED_IN')setTimeout(()=>{if(currentSafinetPushRole()==='admin')syncSafinetPushForRole('admin');},0);
+  });
+ }
  return true;
 }
 function showAdminRecoveryPanel(){const p=document.getElementById('adminResetPanel'),l=document.getElementById('adminLoginStatus');if(p)p.style.display='block';if(l)l.textContent='تم التحقق من رابط الاستعادة. اكتب كلمة المرور الجديدة.';}
