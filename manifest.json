@@ -2,15 +2,15 @@
   "id": "/",
   "name": "سفينة نوح دليفري",
   "short_name": "سفينة نوح",
-  "description": "تطبيق طلبات وتوصيل المحلات داخل مدينة السادات",
+  "description": "تطبيق طلبات وتوصيل المحلات داخل مدينة السادات - تجربة 2027",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0756ad",
-  "theme_color": "#0756ad",
+  "background_color": "#071a35",
+  "theme_color": "#0b3158",
   "icons": [
     {
       "src": "/icon.svg",
