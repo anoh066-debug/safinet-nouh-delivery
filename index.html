@@ -1281,7 +1281,7 @@ async function safinetPushClient(role){
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
  const allowed='Notification'in window&&Notification.permission==='granted';
- button.textContent=allowed?'الإشعارات مفعّلة على الجهاز':'تفعيل الإشعارات';
+ button.textContent=allowed?'إذن الإشعارات مسموح على الجهاز':'تفعيل الإشعارات';
  button.classList.toggle('enabled',allowed);
  button.setAttribute('aria-pressed',allowed?'true':'false');
 }
@@ -1292,7 +1292,7 @@ async function syncSafinetPushForRole(role){
   if(!('Notification'in window)||Notification.permission!=='granted')return;
   await enableSafinetPush(role);
   await updateSafinetPushToggle();
- }catch(e){console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);}
+ }catch(e){console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);const button=document.getElementById('safinetPushToggle');if(button){button.dataset.subscriptionStatus='error';button.title='إذن الهاتف مسموح، لكن لم يتم حفظ اشتراك هذا الحساب.';}}
 }
 async function enableSafinetPush(role){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
@@ -1328,9 +1328,10 @@ async function toggleSafinetPush(){
   let registration=await navigator.serviceWorker.getRegistration('/');
   if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
-  button.textContent='تم السماح بالإشعارات';
+  button.textContent='إذن الإشعارات مسموح على الجهاز';
   button.classList.add('enabled');
-  alert('تم تفعيل إذن الإشعارات من الزر الرئيسي. سيتم تسجيل اشتراك كل حساب تلقائياً عند فتح قسمه، دون الحاجة إلى زر إشعارات داخلي.');
+  button.title='تم السماح من المتصفح فقط. يتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.';
+  alert('تم السماح لإشعارات Chrome على هذا الجهاز. هذا لا يعني أن الحساب سُجّل بعد؛ سيتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.');
  }catch(e){alert('تعذر تفعيل الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
  finally{button.disabled=false;await updateSafinetPushToggle();}
 }
