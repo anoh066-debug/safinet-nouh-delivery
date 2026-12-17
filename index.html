@@ -2865,5 +2865,32 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 })();
 </script>
+
+
+<style>
+/* إخفاء الجزء المطبوع أسفل ملصق بابا نوح ونقل عناصره إلى المساحة الزرقاء أسفله */
+#home .winter-poster-shell{overflow:hidden !important;}
+#home .winter-poster-shell::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:0;
+  height:24%;
+  background:
+    radial-gradient(ellipse at 8% 100%,rgba(10,125,86,.65),transparent 43%),
+    radial-gradient(ellipse at 92% 100%,rgba(160,35,53,.58),transparent 44%),
+    radial-gradient(ellipse at 50% 100%,rgba(218,155,48,.22),transparent 55%),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.4px,transparent 2px),
+    radial-gradient(circle,rgba(255,225,153,.9) 0 1.5px,transparent 2.4px),
+    linear-gradient(180deg,#174b7a 0%,#103b65 42%,#092d52 100%);
+  background-size:auto,auto,auto,58px 68px,94px 104px,auto;
+  background-position:center,center,center,0 0,24px 31px,center;
+  pointer-events:none;
+}
+#home .home-action-area{margin-top:0 !important;}
+</style>
+
 </body>
 </html>
