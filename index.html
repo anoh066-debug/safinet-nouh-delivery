@@ -457,80 +457,50 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 @media(min-width:700px){#home .winter-poster-shell{max-width:520px}}
 
 
-/* هوية احتفالية موحدة للصفحات الداخلية — تنسيق فقط دون تغيير الوظائف */
-#customer.screen,#driver.screen,#merchant.screen,#admin.screen{
-  min-height:100vh;min-height:100dvh;
-  padding:12px 0 22px;
-  background:linear-gradient(160deg,#fff8e9 0%,#fff 42%,#fce9e6 100%);
-  color:#542321;
-}
-#customer.screen::after,#driver.screen::after,#merchant.screen::after,#admin.screen::after{
-  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.18;
-  background-image:radial-gradient(circle at 12% 8%,#d9a441 0 2px,transparent 3px),radial-gradient(circle at 88% 18%,#c72c36 0 2px,transparent 3px);
-  background-size:34px 34px,46px 46px;
-}
-#customer.screen>.notice,#driver.screen>.notice,#merchant.screen>.notice,#admin.screen>.notice{
-  margin:10px 12px 12px;padding:18px 16px;
-  border:1px solid #e5c47e;border-radius:18px;
-  background:linear-gradient(135deg,#fffdf7 0%,#fff1e7 100%);
-  box-shadow:0 5px 16px #7c272015;
-}
-#customer.screen h2,#driver.screen h2,#merchant.screen h2,#admin.screen h2{
-  color:#9e202c;text-shadow:0 1px 0 #fff;font-weight:800;
-}
-#customer.screen p,#driver.screen p,#merchant.screen p,#admin.screen p{color:#65413b}
-#customer.screen .form,#driver.screen .form,#merchant.screen .form,#admin.screen .form{
-  margin:10px 12px 14px;padding:16px;
-  border:1px solid #e5c47e;border-radius:18px;
-  background:rgba(255,253,247,.96);
-  box-shadow:0 5px 16px #7c272012;
-}
-#customer.screen .form label,#driver.screen .form label,#merchant.screen .form label,#admin.screen .form label{
-  color:#7f2630;font-weight:800;
-}
-#customer.screen input,#customer.screen select,#customer.screen textarea,
-#driver.screen input,#driver.screen select,#driver.screen textarea,
-#merchant.screen input,#merchant.screen select,#merchant.screen textarea,
-#admin.screen input,#admin.screen select,#admin.screen textarea{
-  border:1px solid #d8b76f;border-radius:12px;background:#fffdf9;color:#432b2b;
-  outline-color:#b52a35;
-}
-#customer.screen .action,#driver.screen .action,#merchant.screen .action,#admin.screen .action{
-  border:1px solid #a91f2b;border-radius:13px;
-  background:linear-gradient(135deg,#c52b37,#8e1725);
-  color:#fff8e8;box-shadow:0 3px 8px #8e17252b;
-}
-#customer.screen .action.secondary,#driver.screen .action.secondary,
-#merchant.screen .action.secondary,#admin.screen .action.secondary{
-  border-color:#b58a36;background:linear-gradient(135deg,#bd913d,#8d6725);color:#fff;
-}
-#customer.screen .back,#driver.screen .back,#merchant.screen .back,#admin.screen .back{
-  position:relative;top:auto;right:auto;display:block;margin:0 12px 10px auto;
-  background:linear-gradient(135deg,#c52b37,#8e1725);color:#fff8e8;
-  border:1px solid #e2bd68;box-shadow:0 3px 8px #8e172522;
-}
-#customer.screen .record,#driver.screen .record,#merchant.screen .record,#admin.screen .record{
-  border-color:#e2c77f;background:#fffdf8;box-shadow:0 3px 10px #7c27200d;
-}
-#customer.screen .small,#driver.screen .small,#merchant.screen .small,#admin.screen .small{
-  color:#76514a;
-}
-#customer.screen .form .small,#driver.screen .form .small,
-#merchant.screen .form .small,#admin.screen .form .small{
-  color:#ffdf57;
-}
-#customer.screen .customer-catalog-intro{
-  border:1px solid #d8b76f;background:linear-gradient(135deg,#9e202c,#c58a35);
-  box-shadow:0 5px 14px #7c272022;
-}
-#customer.screen .category-tile{
-  border-color:#e2c77f;background:linear-gradient(145deg,#fffdf8,#fff0e5);
-  color:#702832;box-shadow:0 3px 10px #7c272014;
-}
-#customer.screen .category-tile strong{color:#9e202c}
-#customer.screen .notice button,#driver.screen .notice button,
-#merchant.screen .notice button,#admin.screen .notice button{max-width:100%}
 
+/* تصحيح أولوية الهوية الاحتفالية: يأتي بعد جميع التنسيقات السابقة */
+#customer.screen.active,#driver.screen.active,#merchant.screen.active,#admin.screen.active{
+ background:linear-gradient(155deg,#fff7e6 0%,#fffdf8 48%,#f9e5e2 100%) !important;
+ color:#542321 !important;
+}
+#customer.screen.active::after,#driver.screen.active::after,#merchant.screen.active::after,#admin.screen.active::after{
+ content:"" !important;position:absolute !important;inset:0 !important;z-index:0 !important;pointer-events:none !important;opacity:.22 !important;
+ background-image:radial-gradient(circle at 12% 8%,#d9a441 0 2px,transparent 3px),radial-gradient(circle at 88% 18%,#c72c36 0 2px,transparent 3px) !important;
+ background-size:34px 34px,46px 46px !important;
+}
+#customer.screen.active .notice,#driver.screen.active .notice,#merchant.screen.active .notice,#admin.screen.active .notice{
+ background:linear-gradient(135deg,#fffdf7,#ffefe4) !important;border:1px solid #e5c47e !important;border-radius:19px !important;box-shadow:0 6px 18px #7c272022 !important;color:#65413b !important;
+}
+#customer.screen.active h2,#driver.screen.active h2,#merchant.screen.active h2,#admin.screen.active h2{color:#9e202c !important}
+#customer.screen.active p,#driver.screen.active p,#merchant.screen.active p,#admin.screen.active p{color:#65413b !important}
+#customer.screen.active .form,#driver.screen.active .form,#merchant.screen.active .form,#admin.screen.active .form{
+ background:#fffdf7 !important;border:1px solid #e5c47e !important;border-radius:19px !important;box-shadow:0 6px 18px #7c272018 !important;
+}
+#customer.screen.active .form label,#driver.screen.active .form label,#merchant.screen.active .form label,#admin.screen.active .form label{color:#8d2630 !important}
+#customer.screen.active input,#customer.screen.active select,#customer.screen.active textarea,
+#driver.screen.active input,#driver.screen.active select,#driver.screen.active textarea,
+#merchant.screen.active input,#merchant.screen.active select,#merchant.screen.active textarea,
+#admin.screen.active input,#admin.screen.active select,#admin.screen.active textarea{
+ background:#fffdf9 !important;border:1px solid #d8b76f !important;color:#432b2b !important;border-radius:12px !important;
+}
+#customer.screen.active button.action,#driver.screen.active button.action,#merchant.screen.active button.action,#admin.screen.active button.action{
+ background:linear-gradient(135deg,#c52b37,#8e1725) !important;color:#fff8e8 !important;border:1px solid #a91f2b !important;border-radius:14px !important;box-shadow:0 3px 9px #8e17252b !important;
+}
+#customer.screen.active button.action.secondary,#driver.screen.active button.action.secondary,#merchant.screen.active button.action.secondary,#admin.screen.active button.action.secondary{
+ background:linear-gradient(135deg,#bd913d,#8d6725) !important;border-color:#b58a36 !important;color:#fff !important;
+}
+#customer.screen.active .record,#driver.screen.active .record,#merchant.screen.active .record,#admin.screen.active .record{
+ background:#fffdf8 !important;border-color:#e2c77f !important;border-radius:13px !important;
+}
+#customer.screen.active .customer-catalog-intro{
+ background:linear-gradient(135deg,#9e202c,#c58a35) !important;border:1px solid #d8b76f !important;
+}
+#customer.screen.active .category-tile{
+ background:linear-gradient(145deg,#fffdf8,#fff0e5) !important;border-color:#e2c77f !important;color:#702832 !important;
+}
+#admin.screen.active #adminLogin,#admin.screen.active #adminHome,#admin.screen.active .admin-subpage{
+ background:#fffdf7 !important;border:1px solid #e5c47e !important;border-radius:20px !important;
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
