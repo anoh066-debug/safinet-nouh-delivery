@@ -795,11 +795,13 @@ if ("serviceWorker" in navigator) {
   overflow:hidden !important;
   background-color:#061746 !important;
   background-image:
-    linear-gradient(180deg,rgba(3,15,48,.16),rgba(3,15,48,.42) 55%,rgba(3,15,48,.78)),
-    url('/file_00000000cfb48210b1b9cadcb408ef68.png?v=6') !important;
-  background-size:cover !important;
-  background-position:center center !important;
-  background-repeat:no-repeat !important;
+    radial-gradient(ellipse at 50% 0%,rgba(20,92,170,.42),transparent 58%),
+    radial-gradient(circle at 12% 82%,rgba(255,211,92,.16) 0 2px,transparent 3px),
+    radial-gradient(circle at 86% 74%,rgba(255,255,255,.2) 0 2px,transparent 3px),
+    linear-gradient(180deg,#09285f 0%,#061746 100%) !important;
+  background-size:auto,72px 72px,96px 96px,auto !important;
+  background-position:center,0 0,24px 30px,center !important;
+  background-repeat:no-repeat,repeat,repeat,no-repeat !important;
 }
 #home .winter-poster-shell{
   position:relative !important;
