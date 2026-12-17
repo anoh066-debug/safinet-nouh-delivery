@@ -456,6 +456,81 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home #safinetPushToggle{font-size:0;color:transparent}
 @media(min-width:700px){#home .winter-poster-shell{max-width:520px}}
 
+
+/* هوية احتفالية موحدة للصفحات الداخلية — تنسيق فقط دون تغيير الوظائف */
+#customer.screen,#driver.screen,#merchant.screen,#admin.screen{
+  min-height:100vh;min-height:100dvh;
+  padding:12px 0 22px;
+  background:linear-gradient(160deg,#fff8e9 0%,#fff 42%,#fce9e6 100%);
+  color:#542321;
+}
+#customer.screen::after,#driver.screen::after,#merchant.screen::after,#admin.screen::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.18;
+  background-image:radial-gradient(circle at 12% 8%,#d9a441 0 2px,transparent 3px),radial-gradient(circle at 88% 18%,#c72c36 0 2px,transparent 3px);
+  background-size:34px 34px,46px 46px;
+}
+#customer.screen>.notice,#driver.screen>.notice,#merchant.screen>.notice,#admin.screen>.notice{
+  margin:10px 12px 12px;padding:18px 16px;
+  border:1px solid #e5c47e;border-radius:18px;
+  background:linear-gradient(135deg,#fffdf7 0%,#fff1e7 100%);
+  box-shadow:0 5px 16px #7c272015;
+}
+#customer.screen h2,#driver.screen h2,#merchant.screen h2,#admin.screen h2{
+  color:#9e202c;text-shadow:0 1px 0 #fff;font-weight:800;
+}
+#customer.screen p,#driver.screen p,#merchant.screen p,#admin.screen p{color:#65413b}
+#customer.screen .form,#driver.screen .form,#merchant.screen .form,#admin.screen .form{
+  margin:10px 12px 14px;padding:16px;
+  border:1px solid #e5c47e;border-radius:18px;
+  background:rgba(255,253,247,.96);
+  box-shadow:0 5px 16px #7c272012;
+}
+#customer.screen .form label,#driver.screen .form label,#merchant.screen .form label,#admin.screen .form label{
+  color:#7f2630;font-weight:800;
+}
+#customer.screen input,#customer.screen select,#customer.screen textarea,
+#driver.screen input,#driver.screen select,#driver.screen textarea,
+#merchant.screen input,#merchant.screen select,#merchant.screen textarea,
+#admin.screen input,#admin.screen select,#admin.screen textarea{
+  border:1px solid #d8b76f;border-radius:12px;background:#fffdf9;color:#432b2b;
+  outline-color:#b52a35;
+}
+#customer.screen .action,#driver.screen .action,#merchant.screen .action,#admin.screen .action{
+  border:1px solid #a91f2b;border-radius:13px;
+  background:linear-gradient(135deg,#c52b37,#8e1725);
+  color:#fff8e8;box-shadow:0 3px 8px #8e17252b;
+}
+#customer.screen .action.secondary,#driver.screen .action.secondary,
+#merchant.screen .action.secondary,#admin.screen .action.secondary{
+  border-color:#b58a36;background:linear-gradient(135deg,#bd913d,#8d6725);color:#fff;
+}
+#customer.screen .back,#driver.screen .back,#merchant.screen .back,#admin.screen .back{
+  position:relative;top:auto;right:auto;display:block;margin:0 12px 10px auto;
+  background:linear-gradient(135deg,#c52b37,#8e1725);color:#fff8e8;
+  border:1px solid #e2bd68;box-shadow:0 3px 8px #8e172522;
+}
+#customer.screen .record,#driver.screen .record,#merchant.screen .record,#admin.screen .record{
+  border-color:#e2c77f;background:#fffdf8;box-shadow:0 3px 10px #7c27200d;
+}
+#customer.screen .small,#driver.screen .small,#merchant.screen .small,#admin.screen .small{
+  color:#76514a;
+}
+#customer.screen .form .small,#driver.screen .form .small,
+#merchant.screen .form .small,#admin.screen .form .small{
+  color:#ffdf57;
+}
+#customer.screen .customer-catalog-intro{
+  border:1px solid #d8b76f;background:linear-gradient(135deg,#9e202c,#c58a35);
+  box-shadow:0 5px 14px #7c272022;
+}
+#customer.screen .category-tile{
+  border-color:#e2c77f;background:linear-gradient(145deg,#fffdf8,#fff0e5);
+  color:#702832;box-shadow:0 3px 10px #7c272014;
+}
+#customer.screen .category-tile strong{color:#9e202c}
+#customer.screen .notice button,#driver.screen .notice button,
+#merchant.screen .notice button,#admin.screen .notice button{max-width:100%}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
