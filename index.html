@@ -22,7 +22,7 @@
 #home .poster-customer{left:67%}
 #home .poster-admin{position:absolute;z-index:5;pointer-events:auto;top:87.5%;left:48%;width:31%;height:5%;border:0;background:transparent;border-radius:8px;cursor:pointer;touch-action:manipulation}
 #home .poster-phone{position:absolute;z-index:5;pointer-events:auto;top:93.5%;left:25%;width:53%;height:5%;border:0;background:transparent;border-radius:8px;cursor:pointer;touch-action:manipulation}
-#home .poster-share{display:none}
+#home .poster-share{display:block}
 #home .poster-admin:focus-visible,#home .poster-phone:focus-visible,#home .poster-share:focus-visible{outline:3px solid #fff;background:#ffffff30}
 #home .home-footer a{color:#075eb5;text-decoration:none;font-weight:700}
 .hit{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -793,7 +793,7 @@ if ("serviceWorker" in navigator) {
 <button class="poster-hotspot poster-share" id="installAppButton" type="button" aria-label="مشاركة التطبيق وتثبيته" onclick="shareOrInstallApp()"></button>
 </div>
 </div>
-<button class="install-app-button" type="button" onclick="installSafinetApp()">📲 تثبيت سفينة نوح على الهاتف</button>
+
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
  <div class="share-install-panel">
