@@ -501,6 +501,24 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #admin.screen.active #adminLogin,#admin.screen.active #adminHome,#admin.screen.active .admin-subpage{
  background:#fffdf7 !important;border:1px solid #e5c47e !important;border-radius:20px !important;
 }
+
+/* زينة احتفالية صغيرة داخل عناوين الصفحات دون التأثير على الوظائف */
+#customer.screen.active h2::after{
+ content:"  🌹 ✨";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#driver.screen.active h2::after{
+ content:"  🎅 ❄️";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#merchant.screen.active h2::after{
+ content:"  🌺 🎄";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#admin.screen.active h2::after{
+ content:"  ⭐ 🎁";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#customer.screen.active h2,#driver.screen.active h2,#merchant.screen.active h2,#admin.screen.active h2{
+ position:relative;
+}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
