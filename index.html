@@ -439,6 +439,20 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 @media(max-width:360px){#home .winter-home{padding-left:8px;padding-right:8px}#home .winter-role{min-height:195px;padding-left:4px;padding-right:4px}#home .winter-role .role-icon{font-size:36px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#home .winter-role:hover{filter:brightness(1.08);transform:perspective(500px) translateY(-3px)}}
 
+
+/* واجهة بابا نويل: مناطق ضغط شفافة فوق الأزرار المرسومة في الصورة */
+#home.screen.active{padding:0;background:#071d55;min-height:100vh;min-height:100dvh}
+#home .home-poster{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:2/3;overflow:hidden;background:#071d55}
+#home .home-poster>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+#home .poster-hit{position:absolute;display:block;z-index:8;border:0;background:transparent;border-radius:7%;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home .poster-hit:focus-visible{outline:3px solid #fff;outline-offset:-5px;background:#ffffff25}
+#home .poster-customer{left:7%;top:42%;width:42%;height:21%}
+#home .poster-driver{left:52%;top:42%;width:42%;height:21%}
+#home .poster-merchant{left:7%;top:65%;width:42%;height:21%}
+#home .poster-admin{left:52%;top:65%;width:42%;height:21%}
+#home .poster-phone{position:absolute;z-index:9;left:22%;top:88%;width:56%;height:8%;display:block;background:transparent;border:0;border-radius:12px;touch-action:manipulation}
+#home .poster-phone:focus-visible{outline:3px solid #fff;background:#ffffff25}
+#home .home-poster button:active{background:#ffffff20}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -693,19 +707,13 @@ if ("serviceWorker" in navigator) {
 <main class="app">
 <button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعار</button>
 <section id="home" class="screen active">
-<div class="winter-home">
-<div class="winter-brand"><h1>سفينة نوح</h1><strong>دليفري</strong></div>
-<div class="winter-tagline">كل طلباتك في مكان واحد</div>
-<div class="winter-city">📍 مدينة السادات</div>
-<div class="winter-intro">اطلب من محلات مدينة السادات والتوصيل لحد باب البيت</div>
-<div class="winter-roles">
-<button class="winter-role role-shops" type="button" onclick="go('merchant')"><span class="role-icon">🏪</span><b>أصحاب المحلات</b><small>سجّل محلك وأضف بياناتك</small><span class="role-go">›</span></button>
-<button class="winter-role role-rider" type="button" onclick="go('driver')"><span class="role-icon">🛵</span><b>مندوب توصيل</b><small>سجّل وابدأ تستقبل طلبات الشغل</small><span class="role-go">›</span></button>
-<button class="winter-role role-customer" type="button" onclick="go('customer')"><span class="role-icon">🛒</span><b>عميل</b><small>اطلب احتياجاتك لحد باب البيت</small><span class="role-go">›</span></button>
-</div>
-<div class="winter-admin"><button type="button" onclick="go('admin')">إدارة التطبيق – نوح سمارة</button></div>
-<a class="winter-phone" href="tel:01094881059">☎ 01094881059</a>
-<button class="winter-share" id="installAppButton" type="button" onclick="shareOrInstallApp()">❄ مشاركة التطبيق وتثبيته 🎁</button>
+<div class="home-poster" aria-label="الواجهة الاحتفالية لسفينة نوح دليفري">
+<img src="/file_00000000cfb48210b1b9cadcb408ef68.png" alt="سفينة نوح دليفري - واجهة احتفالية بأزرار العميل والمندوب وصاحب المحل والإدارة">
+<button class="poster-hit poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
+<button class="poster-hit poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
+<button class="poster-hit poster-merchant" type="button" aria-label="تسجيل صاحب المحل" onclick="go('merchant')"></button>
+<button class="poster-hit poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
+<a class="poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
 </div>
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
