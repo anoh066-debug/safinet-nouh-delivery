@@ -453,8 +453,80 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home .poster-admin{left:19%;top:76%;width:62%;height:8%}
 #home .poster-phone{left:21%;top:84%;width:59%;height:7.5%}
 #home .poster-share{left:18%;top:91.5%;width:64%;height:7.5%}
-#home #safinetPushToggle{font-size:0;color:transparent}
+#home #safinetPushToggle{font-size:0;color:#fff;left:2%;top:1%;width:43%;height:7.5%;display:flex;align-items:center;justify-content:space-evenly;gap:5px;padding:5px 9px;border:2px solid #ffe28a;border-radius:999px;background:linear-gradient(145deg,#073b91,#031d55);box-shadow:0 3px 0 #06163a,0 5px 12px #00112fbb;line-height:1;direction:rtl}
+#home #safinetPushToggle .push-label{font:900 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #001}
+#home #safinetPushToggle .push-switch{position:relative;flex:0 0 42px;width:42px;height:24px;border-radius:20px;background:#788398;border:1px solid #ffffffa8;box-shadow:inset 0 2px 4px #0005;transition:background .2s}
+#home #safinetPushToggle .push-switch:after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0007;transition:transform .2s}
+#home #safinetPushToggle.enabled{background:linear-gradient(145deg,#087a45,#034d31)}
+#home #safinetPushToggle.enabled .push-switch{background:#20c875}
+#home #safinetPushToggle.enabled .push-switch:after{transform:translateX(-18px)}
+#home #safinetPushToggle.push-error{background:linear-gradient(145deg,#8b2525,#4b1010)}
+#home #safinetPushToggle:disabled{opacity:.75}
+@media(max-width:380px){#home #safinetPushToggle .push-label{font-size:10px}#home #safinetPushToggle .push-switch{flex-basis:36px;width:36px;height:22px}#home #safinetPushToggle .push-switch:after{width:16px;height:16px}#home #safinetPushToggle.enabled .push-switch:after{transform:translateX(-14px)}}
 @media(min-width:700px){#home .winter-poster-shell{max-width:520px}}
+
+
+
+/* تصحيح أولوية الهوية الاحتفالية: يأتي بعد جميع التنسيقات السابقة */
+#customer.screen.active,#driver.screen.active,#merchant.screen.active,#admin.screen.active{
+ background:linear-gradient(155deg,#fff7e6 0%,#fffdf8 48%,#f9e5e2 100%) !important;
+ color:#542321 !important;
+}
+#customer.screen.active::after,#driver.screen.active::after,#merchant.screen.active::after,#admin.screen.active::after{
+ content:"" !important;position:absolute !important;inset:0 !important;z-index:0 !important;pointer-events:none !important;opacity:.22 !important;
+ background-image:radial-gradient(circle at 12% 8%,#d9a441 0 2px,transparent 3px),radial-gradient(circle at 88% 18%,#c72c36 0 2px,transparent 3px) !important;
+ background-size:34px 34px,46px 46px !important;
+}
+#customer.screen.active .notice,#driver.screen.active .notice,#merchant.screen.active .notice,#admin.screen.active .notice{
+ background:linear-gradient(135deg,#fffdf7,#ffefe4) !important;border:1px solid #e5c47e !important;border-radius:19px !important;box-shadow:0 6px 18px #7c272022 !important;color:#65413b !important;
+}
+#customer.screen.active h2,#driver.screen.active h2,#merchant.screen.active h2,#admin.screen.active h2{color:#9e202c !important}
+#customer.screen.active p,#driver.screen.active p,#merchant.screen.active p,#admin.screen.active p{color:#65413b !important}
+#customer.screen.active .form,#driver.screen.active .form,#merchant.screen.active .form,#admin.screen.active .form{
+ background:#fffdf7 !important;border:1px solid #e5c47e !important;border-radius:19px !important;box-shadow:0 6px 18px #7c272018 !important;
+}
+#customer.screen.active .form label,#driver.screen.active .form label,#merchant.screen.active .form label,#admin.screen.active .form label{color:#8d2630 !important}
+#customer.screen.active input,#customer.screen.active select,#customer.screen.active textarea,
+#driver.screen.active input,#driver.screen.active select,#driver.screen.active textarea,
+#merchant.screen.active input,#merchant.screen.active select,#merchant.screen.active textarea,
+#admin.screen.active input,#admin.screen.active select,#admin.screen.active textarea{
+ background:#fffdf9 !important;border:1px solid #d8b76f !important;color:#432b2b !important;border-radius:12px !important;
+}
+#customer.screen.active button.action,#driver.screen.active button.action,#merchant.screen.active button.action,#admin.screen.active button.action{
+ background:linear-gradient(135deg,#c52b37,#8e1725) !important;color:#fff8e8 !important;border:1px solid #a91f2b !important;border-radius:14px !important;box-shadow:0 3px 9px #8e17252b !important;
+}
+#customer.screen.active button.action.secondary,#driver.screen.active button.action.secondary,#merchant.screen.active button.action.secondary,#admin.screen.active button.action.secondary{
+ background:linear-gradient(135deg,#bd913d,#8d6725) !important;border-color:#b58a36 !important;color:#fff !important;
+}
+#customer.screen.active .record,#driver.screen.active .record,#merchant.screen.active .record,#admin.screen.active .record{
+ background:#fffdf8 !important;border-color:#e2c77f !important;border-radius:13px !important;
+}
+#customer.screen.active .customer-catalog-intro{
+ background:linear-gradient(135deg,#9e202c,#c58a35) !important;border:1px solid #d8b76f !important;
+}
+#customer.screen.active .category-tile{
+ background:linear-gradient(145deg,#fffdf8,#fff0e5) !important;border-color:#e2c77f !important;color:#702832 !important;
+}
+#admin.screen.active #adminLogin,#admin.screen.active #adminHome,#admin.screen.active .admin-subpage{
+ background:#fffdf7 !important;border:1px solid #e5c47e !important;border-radius:20px !important;
+}
+
+/* زينة احتفالية صغيرة داخل عناوين الصفحات دون التأثير على الوظائف */
+#customer.screen.active h2::after{
+ content:"  🌹 ✨";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#driver.screen.active h2::after{
+ content:"  🎅 ❄️";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#merchant.screen.active h2::after{
+ content:"  🌺 🎄";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#admin.screen.active h2::after{
+ content:"  ⭐ 🎁";font-size:.72em;white-space:nowrap;vertical-align:middle;
+}
+#customer.screen.active h2,#driver.screen.active h2,#merchant.screen.active h2,#admin.screen.active h2{
+ position:relative;
+}
 
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -712,7 +784,7 @@ if ("serviceWorker" in navigator) {
 <div class="winter-home poster-home" dir="rtl">
 <div class="winter-poster-shell">
 <img class="winter-poster-image" src="/file_00000000cfb48210b1b9cadcb408ef68.png?v=6" alt="واجهة سفينة نوح دليفري الاحتفالية ببابا نويل وأزرار الدخول" fetchpriority="high">
-<button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل الإشعارات" onclick="toggleSafinetPush()"></button>
+<button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل أو إيقاف الإشعارات" aria-pressed="false" onclick="toggleSafinetPush()"><span class="push-label">الإشعارات متوقفة</span><span class="push-switch" aria-hidden="true"></span></button>
 <button class="poster-hotspot poster-shops" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
 <button class="poster-hotspot poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
 <button class="poster-hotspot poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
@@ -1433,17 +1505,27 @@ async function safinetPushClient(role){
 }
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
- const allowed='Notification'in window&&Notification.permission==='granted';
- const state=button.dataset.subscriptionStatus||'';
- button.textContent=!allowed?'تفعيل الإشعارات':state==='saved'?'الإشعارات مسجلة لهذا الحساب':state==='pending'?'جارٍ تسجيل اشتراك الحساب…':state==='error'?'الإذن مسموح — تعذر تسجيل الحساب':'إذن الهاتف مسموح — افتح حسابك لتسجيله';
- button.classList.toggle('enabled',allowed);
- button.classList.toggle('push-error',state==='error');
- button.setAttribute('aria-pressed',allowed?'true':'false');
+ const enabled=localStorage.getItem('safinet_push_enabled')==='1';
+ let hasSubscription=false;
+ try{
+  if('serviceWorker'in navigator){
+   const registration=await navigator.serviceWorker.getRegistration('/');
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   hasSubscription=!!subscription;
+  }
+ }catch(e){console.warn('Safinet push status:',e);}
+ const permission=('Notification'in window)?Notification.permission:'unsupported';
+ button.innerHTML='<span class="push-label">'+(enabled?'الإشعارات مفعّلة':'الإشعارات متوقفة')+'</span><span class="push-switch" aria-hidden="true"></span>';button.setAttribute('aria-label',enabled?'إيقاف الإشعارات':'تشغيل الإشعارات');
+ button.classList.toggle('enabled',enabled&&permission==='granted');
+ button.classList.toggle('push-error',permission==='denied');
+ button.setAttribute('aria-pressed',enabled?'true':'false');
+ button.title=permission==='denied'?'إذن الإشعارات مرفوض من إعدادات Chrome. اسمح به من إعدادات الموقع.':enabled?(hasSubscription?'الإشعارات مفعّلة على هذا الجهاز. اضغط لإيقافها.':'تم تشغيل الإشعارات لهذا الجهاز. سيتم تسجيل الحساب عند فتح قسمه. اضغط لإيقافها.'):'الإشعارات متوقفة على هذا الجهاز. اضغط لتشغيلها.';
 }
 
 async function syncSafinetPushForRole(role){
  const button=document.getElementById('safinetPushToggle');
  try{
+  if(localStorage.getItem('safinet_push_enabled')!=='1')return;
   if(!['customer','merchant','driver','admin'].includes(role))return;
   if(!('Notification'in window)||Notification.permission!=='granted')return;
   if(button){button.dataset.subscriptionStatus='pending';button.dataset.subscriptionRole=role;button.title='جارٍ تسجيل اشتراك الإشعارات لهذا الحساب.';updateSafinetPushToggle();}
@@ -1452,13 +1534,13 @@ async function syncSafinetPushForRole(role){
   await updateSafinetPushToggle();
  }catch(e){
   console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);
-  if(button){button.dataset.subscriptionStatus='error';button.dataset.subscriptionRole=role;button.title='إذن الهاتف مسموح، لكن لم يتم حفظ اشتراك هذا الحساب: '+(e&&e.message?e.message:'خطأ غير معروف');}
+  if(button){button.dataset.subscriptionStatus='error';button.dataset.subscriptionRole=role;button.title='تعذر تسجيل اشتراك هذا الحساب: '+(e&&e.message?e.message:'خطأ غير معروف');}
   await updateSafinetPushToggle();
  }
 }
 async function enableSafinetPush(role){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
- if(Notification.permission!=='granted')throw new Error('لم يكتمل إذن الإشعارات. اضغط تفعيل الإشعار واختر سماح من نافذة الهاتف.');
+ if(Notification.permission!=='granted')throw new Error('لم يكتمل إذن الإشعارات. اضغط تشغيل الإشعارات واختر سماح من نافذة الهاتف.');
  const {client,session}=await safinetPushClient(role);
  const cfg=getSB();
  const keyResponse=await fetch(cfg.url+'/functions/v1/safinet-push-dispatch/public-key',{headers:{'apikey':cfg.key}});
@@ -1482,19 +1564,32 @@ async function toggleSafinetPush(){
  button.disabled=true;
  try{
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
-  if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من أذونات الموقع في Chrome.');
-  if(Notification.permission!=='granted'){
-   const permission=await Notification.requestPermission();
-   if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح».');
-  }
+  const enabled=localStorage.getItem('safinet_push_enabled')==='1';
   let registration=await navigator.serviceWorker.getRegistration('/');
-  if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
-  button.textContent='إذن الإشعارات مسموح على الجهاز';
-  button.classList.add('enabled');
-  button.title='تم السماح من المتصفح فقط. يتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.';
-  alert('تم السماح لإشعارات Chrome على هذا الجهاز. هذا لا يعني أن الحساب سُجّل بعد؛ سيتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.');
- }catch(e){alert('تعذر تفعيل الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
+  if(enabled){
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   if(subscription){
+    const stopped=await subscription.unsubscribe();
+    if(!stopped)throw new Error('لم يؤكد الهاتف إيقاف الاشتراك. حاول مرة أخرى.');
+   }
+   localStorage.setItem('safinet_push_enabled','0');
+   button.dataset.subscriptionStatus='';
+   button.dataset.subscriptionRole='';
+   alert('تم إيقاف استقبال الإشعارات على هذا الجهاز.');
+  }else{
+   if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من أذونات الموقع في Chrome ثم حاول مرة أخرى.');
+   if(Notification.permission!=='granted'){
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح».');
+   }
+   if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
+   await navigator.serviceWorker.ready;
+   localStorage.setItem('safinet_push_enabled','1');
+   alert('تم تشغيل الإشعارات لهذا الجهاز. سيتم تسجيل الحساب واستقبال إشعارات دوره عند فتح قسمه وتوفر تسجيل الدخول.');
+   const role=currentSafinetPushRole();
+   if(['customer','merchant','driver','admin'].includes(role))await syncSafinetPushForRole(role);
+  }
+ }catch(e){alert('تعذر تغيير حالة الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
  finally{button.disabled=false;await updateSafinetPushToggle();}
 }
 
