@@ -439,6 +439,33 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 @media(max-width:360px){#home .winter-home{padding-left:8px;padding-right:8px}#home .winter-role{min-height:195px;padding-left:4px;padding-right:4px}#home .winter-role .role-icon{font-size:36px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#home .winter-role:hover{filter:brightness(1.08);transform:perspective(500px) translateY(-3px)}}
 
+
+/* Christmas visual theme — review branch only; keeps existing app logic intact */
+#home .winter-home{display:none!important}
+#home.screen.active{background:#071d43!important;padding:0!important}
+#home .home-poster{position:relative;width:100%;aspect-ratio:1024/1536;overflow:hidden;background:#071d43}
+#home .home-poster>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#home .poster-hit{position:absolute;z-index:8;border:0;background:transparent;border-radius:18px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home .poster-hit:focus-visible,#home .poster-phone:focus-visible{outline:3px solid #fff;outline-offset:-5px;background:#ffffff30}
+#home .poster-customer{left:8%;top:39%;width:40%;height:23%}
+#home .poster-driver{right:8%;top:39%;width:40%;height:23%}
+#home .poster-merchant{left:8%;top:64%;width:40%;height:23%}
+#home .poster-admin{right:8%;top:64%;width:40%;height:23%}
+#home .poster-phone{position:absolute;z-index:9;left:23%;top:89%;width:54%;height:6%;display:block;border-radius:12px}
+#home .poster-share{display:none!important}
+body{background:#071d43!important}
+.app{background:#071d43!important}
+.screen:not(#home){background:linear-gradient(180deg,#092c59 0%,#123b68 45%,#071d43 100%)!important;color:#f7fbff}
+.screen:not(#home)::after{content:"❄  ✦  ❄  ✧  ❄";position:absolute;top:4px;left:12px;right:12px;text-align:center;color:#d9efff;opacity:.28;font-size:18px;letter-spacing:12px;pointer-events:none;z-index:0}
+.screen:not(#home) .notice,.screen:not(#home) .form,.screen:not(#home) .record,.screen:not(#home) .card,.screen:not(#home) .panel{border:1px solid #d7eaff;border-radius:16px;box-shadow:0 5px 18px #00152b55}
+.screen:not(#home) .notice{background:linear-gradient(145deg,#fffdf8,#eaf4ff)!important;color:#17385c}
+.screen:not(#home) h2{color:#a51f2b}
+.screen:not(#home) .action{background:linear-gradient(135deg,#c51e32,#8d1023)!important;border:1px solid #ffd98a;box-shadow:0 3px 0 #64101b;color:#fff}
+.screen:not(#home) .action.secondary{background:linear-gradient(135deg,#16834e,#075b3a)!important;border:1px solid #c6f1d5}
+.screen:not(#home) .back{background:linear-gradient(135deg,#c51e32,#8d1023)!important;border:1px solid #ffe0a0;box-shadow:0 3px 8px #00152b55}
+#safinetPushToggle{background:linear-gradient(135deg,#c51e32,#8d1023)!important;border:1px solid #ffe0a0!important}
+#safinetPushToggle.enabled{background:linear-gradient(135deg,#16834e,#075b3a)!important}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -693,19 +720,13 @@ if ("serviceWorker" in navigator) {
 <main class="app">
 <button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعار</button>
 <section id="home" class="screen active">
-<div class="winter-home">
-<div class="winter-brand"><h1>سفينة نوح</h1><strong>دليفري</strong></div>
-<div class="winter-tagline">كل طلباتك في مكان واحد</div>
-<div class="winter-city">📍 مدينة السادات</div>
-<div class="winter-intro">اطلب من محلات مدينة السادات والتوصيل لحد باب البيت</div>
-<div class="winter-roles">
-<button class="winter-role role-shops" type="button" onclick="go('merchant')"><span class="role-icon">🏪</span><b>أصحاب المحلات</b><small>سجّل محلك وأضف بياناتك</small><span class="role-go">›</span></button>
-<button class="winter-role role-rider" type="button" onclick="go('driver')"><span class="role-icon">🛵</span><b>مندوب توصيل</b><small>سجّل وابدأ تستقبل طلبات الشغل</small><span class="role-go">›</span></button>
-<button class="winter-role role-customer" type="button" onclick="go('customer')"><span class="role-icon">🛒</span><b>عميل</b><small>اطلب احتياجاتك لحد باب البيت</small><span class="role-go">›</span></button>
-</div>
-<div class="winter-admin"><button type="button" onclick="go('admin')">إدارة التطبيق – نوح سمارة</button></div>
-<a class="winter-phone" href="tel:01094881059">☎ 01094881059</a>
-<button class="winter-share" id="installAppButton" type="button" onclick="shareOrInstallApp()">❄ مشاركة التطبيق وتثبيته 🎁</button>
+<div class="home-poster" aria-label="الصفحة الرئيسية الاحتفالية لسفينة نوح دليفري">
+<img src="/file_00000000cfb48210b1b9cadcb408ef68.png" alt="تصميم سفينة نوح دليفري الاحتفالي وبابا نويل">
+<button class="poster-hit poster-customer" type="button" aria-label="العميل" onclick="go('customer')"></button>
+<button class="poster-hit poster-driver" type="button" aria-label="مندوب التوصيل" onclick="go('driver')"></button>
+<button class="poster-hit poster-merchant" type="button" aria-label="صاحب المحل" onclick="go('merchant')"></button>
+<button class="poster-hit poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
+<a class="poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
 </div>
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
