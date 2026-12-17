@@ -22,7 +22,7 @@
 #home .poster-customer{left:67%}
 #home .poster-admin{position:absolute;z-index:5;pointer-events:auto;top:87.5%;left:48%;width:31%;height:5%;border:0;background:transparent;border-radius:8px;cursor:pointer;touch-action:manipulation}
 #home .poster-phone{position:absolute;z-index:5;pointer-events:auto;top:93.5%;left:25%;width:53%;height:5%;border:0;background:transparent;border-radius:8px;cursor:pointer;touch-action:manipulation}
-#home .poster-share{display:none}
+#home .poster-share{display:block}
 #home .poster-admin:focus-visible,#home .poster-phone:focus-visible,#home .poster-share:focus-visible{outline:3px solid #fff;background:#ffffff30}
 #home .home-footer a{color:#075eb5;text-decoration:none;font-weight:700}
 .hit{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -436,7 +436,28 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home .winter-phone{display:block;margin:8px auto 0;padding:8px 15px;width:90%;max-width:340px;border:2px solid #fff;border-radius:30px;background:linear-gradient(#42e779,#078b45 65%,#00602e);color:#fff;text-decoration:none;font-size:clamp(21px,6vw,28px);font-weight:900;box-shadow:0 5px 0 #034526,0 8px 15px #00133d80;text-shadow:0 2px 3px #034526}
 #home .winter-share{display:block;width:100%;max-width:440px;margin:18px auto 0;min-height:58px;border:3px solid #ffd9a1;border-radius:30px;background:linear-gradient(#ff7955,#e51b22 55%,#a90018);color:#fff;font-size:20px;font-weight:900;box-shadow:0 7px 0 #6b0014,0 12px 20px #00133d99,inset 0 3px 8px #ffffffa6;text-shadow:0 2px 4px #700}
 #home #safinetPushToggle{position:absolute;top:10px;left:10px}
-@media(max-width:380px){#home .winter-home{padding:72px 8px 20px}#home .winter-brand{max-width:100%;margin-top:10px;padding:10px 7px 9px}#home .winter-brand h1{font-size:clamp(29px,8vw,38px)}#home .winter-brand strong{font-size:clamp(20px,5.5vw,26px);padding:3px 22px}#home .winter-role{min-height:190px;padding:28px 4px 10px}#home .winter-role .role-icon{font-size:34px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:13px}#home .winter-role .role-go{width:28px;height:28px}}
+
+#home .home-action-area::after{
+  content:"🎁     ⛄     🎄     ✨     🎄     ⛄     🎁";
+  display:block;
+  order:10;
+  width:100%;
+  padding:5px 2px 0;
+  color:#fff;
+  text-align:center;
+  font:900 22px Tahoma,Arial,sans-serif;
+  text-shadow:0 2px 5px #17345d99;
+  pointer-events:none;
+}
+#home .home-admin-button{
+  background:linear-gradient(180deg,#fff09b 0%,#ffc43d 52%,#ed8b22 100%) !important;
+  color:#65300b !important;
+}
+#home .home-admin-name{
+  background:linear-gradient(90deg,#e64e68,#9d4bb4,#287bc0) !important;
+  border:2px solid #ffe7a1 !important;
+}
+\n@media(max-width:380px){#home .winter-home{padding:72px 8px 20px}#home .winter-brand{max-width:100%;margin-top:10px;padding:10px 7px 9px}#home .winter-brand h1{font-size:clamp(29px,8vw,38px)}#home .winter-brand strong{font-size:clamp(20px,5.5vw,26px);padding:3px 22px}#home .winter-role{min-height:190px;padding:28px 4px 10px}#home .winter-role .role-icon{font-size:34px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:13px}#home .winter-role .role-go{width:28px;height:28px}}
 @media(prefers-reduced-motion:no-preference){#home .winter-role:hover{filter:brightness(1.08);transform:perspective(500px) translateY(-3px)}}
 
 
@@ -777,6 +798,82 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<!-- Extend the Christmas scene below the single poster without duplicating the artwork. -->
+<style>
+ 
+/* أزرار دخول طويلة وقسم إدارة واتصال ومشاركة أسفل الملصق */
+#home .home-action-area{position:relative;z-index:3;width:min(92%,520px);margin:18px auto 26px;padding:18px 14px 22px;border:2px solid #f5d66d;border-radius:24px;background:linear-gradient(180deg,rgba(8,54,103,.97),rgba(4,34,75,.99));box-shadow:0 8px 22px #00152f99,inset 0 1px 8px #ffffff30;display:flex;flex-direction:column;gap:11px;align-items:stretch}
+#home .home-role-button{width:100%;min-height:62px;border:2px solid #ffe08a;border-radius:18px;background:linear-gradient(110deg,#fff1a8,#e9a92f 48%,#c77b19);color:#17345c;font:900 21px Tahoma,Arial,sans-serif;box-shadow:0 5px 0 #75450e,0 8px 13px #001b3d88;text-shadow:0 1px #fff8;cursor:pointer;touch-action:manipulation}
+#home .home-role-button span{margin-left:10px;font-size:25px;vertical-align:middle}
+#home .home-role-button:active,#home .home-admin-button:active,#home .home-share-button:active{transform:translateY(3px)}
+#home .home-admin-button{width:100%;min-height:52px;margin-top:9px;border:2px solid #f5d66d;border-radius:16px;background:linear-gradient(120deg,#8f202c,#58101c);color:#fff3ce;font:900 20px Tahoma,Arial,sans-serif;cursor:pointer}
+#home .home-admin-name{color:#fff4d1;font:900 19px Tahoma,Arial,sans-serif;text-align:center;text-shadow:0 2px 5px #00152f}
+#home .home-phone-button{display:block;width:100%;box-sizing:border-box;padding:12px 10px;border:2px solid #b8ffd0;border-radius:30px;background:linear-gradient(#42df80,#08783d);color:white;text-align:center;text-decoration:none;font:900 22px Tahoma,Arial,sans-serif;box-shadow:0 4px 0 #034526}
+#home .home-share-button{width:100%;min-height:58px;border:3px solid #ffe0a5;border-radius:30px;background:linear-gradient(#ff7955,#df1c2a 60%,#990018);color:white;font:900 19px Tahoma,Arial,sans-serif;box-shadow:0 5px 0 #650014,0 8px 15px #00133d99;cursor:pointer}
+
+</style>
+
+<style>
+#home.screen.active{
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  background:#082c58 !important;
+}
+#home .winter-home.poster-home{
+  position:relative !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  height:auto !important;
+  padding:0 !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  background-color:#0a315c !important;
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(103,190,239,.42),transparent 48%),
+    radial-gradient(ellipse at 8% 100%,rgba(10,125,86,.65),transparent 43%),
+    radial-gradient(ellipse at 92% 100%,rgba(160,35,53,.58),transparent 44%),
+    radial-gradient(ellipse at 50% 100%,rgba(218,155,48,.22),transparent 55%),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.4px,transparent 2px),
+    radial-gradient(circle,rgba(255,225,153,.9) 0 1.5px,transparent 2.4px),
+    linear-gradient(180deg,#174b7a 0%,#103b65 42%,#092d52 100%) !important;
+  background-size:auto,auto,auto,auto,58px 68px,94px 104px,auto !important;
+  background-position:center,center,center,center,0 0,24px 31px,center !important;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,repeat,no-repeat !important;
+}
+#home .winter-home.poster-home::after{
+  content:"🎄     ❄     ✨     🎁     ❄     ✨     🎄" !important;
+  position:absolute !important;
+  z-index:0 !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:18px !important;
+  min-height:76px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-around !important;
+  color:#fff4d4 !important;
+  font-size:clamp(17px,4.6vw,29px) !important;
+  letter-spacing:1px !important;
+  text-shadow:0 2px 5px #062448,0 0 14px rgba(255,220,128,.75) !important;
+  pointer-events:none !important;
+}
+#home .winter-poster-shell{
+  position:relative !important;
+  z-index:1 !important;
+  width:100% !important;
+  max-width:560px !important;
+  margin:0 auto !important;
+}
+#home .winter-poster-image{
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  max-width:100% !important;
+  object-fit:contain !important;
+}
+</style>
+
 </head>
 <body>
 <main class="app">
@@ -788,11 +885,15 @@ if ("serviceWorker" in navigator) {
 <button class="poster-hotspot poster-shops" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
 <button class="poster-hotspot poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
 <button class="poster-hotspot poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
-<button class="poster-hotspot poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
-<a class="poster-hotspot poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
-<button class="poster-hotspot poster-share" id="installAppButton" type="button" aria-label="مشاركة التطبيق وتثبيته" onclick="shareOrInstallApp()"></button>
+</div>
+<div class="home-action-area" dir="rtl" aria-label="إدارة التطبيق والتواصل والمشاركة">
+<button class="home-admin-button" type="button" onclick="go('admin')">إدارة التطبيق</button>
+<div class="home-admin-name">نوح سمارة</div>
+<a class="home-phone-button" href="tel:01094881059">☎ 01094881059</a>
+<button class="home-share-button" id="installAppButton" type="button" onclick="shareOrInstallApp()">مشاركة التطبيق وتثبيته</button>
 </div>
 </div>
+
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
  <div class="share-install-panel">
@@ -2785,5 +2886,128 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 })();
 </script>
+
+
+<style>
+/* إخفاء الجزء المطبوع أسفل ملصق بابا نوح ونقل عناصره إلى المساحة الزرقاء أسفله */
+#home .winter-poster-shell{overflow:hidden !important;}
+#home .winter-poster-shell::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:0;
+  right:0;
+  bottom:0;
+  height:24%;
+  background:
+    radial-gradient(ellipse at 8% 100%,rgba(10,125,86,.65),transparent 43%),
+    radial-gradient(ellipse at 92% 100%,rgba(160,35,53,.58),transparent 44%),
+    radial-gradient(ellipse at 50% 100%,rgba(218,155,48,.22),transparent 55%),
+    radial-gradient(circle,rgba(255,255,255,.9) 0 1.4px,transparent 2px),
+    radial-gradient(circle,rgba(255,225,153,.9) 0 1.5px,transparent 2.4px),
+    linear-gradient(180deg,#174b7a 0%,#103b65 42%,#092d52 100%);
+  background-size:auto,auto,auto,58px 68px,94px 104px,auto;
+  background-position:center,center,center,0 0,24px 31px,center;
+  pointer-events:none;
+}
+#home .home-action-area{margin-top:0 !important;}
+</style>
+
+
+<style>
+/* وصل لوحة الجزء السفلي مباشرة بنهاية صورة بابا نويل وإلغاء الفراغ الوسطي */
+#home .home-action-area{
+  position:relative !important;
+  width:min(92%,500px) !important;
+  margin:clamp(-150px,-34.5vw,-105px) auto 30px !important;
+  padding:34px 16px 25px !important;
+  gap:14px !important;
+  border:3px solid #fff0b5 !important;
+  border-radius:28px !important;
+  background:
+    radial-gradient(circle at 8% 18%,#fff8 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 28%,#fff9 0 3px,transparent 4px),
+    radial-gradient(circle at 20% 82%,#ffe7a8 0 4px,transparent 5px),
+    radial-gradient(circle at 78% 78%,#fff 0 3px,transparent 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.48),transparent 52%),
+    linear-gradient(145deg,#087fbd 0%,#1a9bc0 32%,#2768ad 68%,#713b91 100%) !important;
+  box-shadow:0 9px 0 #174675,0 15px 26px rgba(0,20,55,.36),inset 0 2px 0 #ffffffa8,inset 0 -5px 12px #082c5a44 !important;
+}
+#home .home-action-area::before{
+  content:"🎄  🎁  ❄  ✨  🎅  ✨  ❄  🎁  🎄";
+  position:absolute;
+  top:5px;
+  left:0;right:0;
+  text-align:center;
+  color:#eaf8ff;
+  font-size:15px;
+  letter-spacing:9px;
+  text-shadow:0 2px 5px #001a38;
+  pointer-events:none;
+}
+#home .home-admin-button,
+#home .home-phone-button,
+#home .home-share-button{
+  position:relative !important;
+  transform:translateY(0);
+  transition:transform .12s ease,filter .12s ease;
+  text-shadow:0 1px 1px rgba(0,0,0,.35) !important;
+}
+#home .home-admin-button{
+  min-height:58px !important;
+  margin-top:8px !important;
+  border:2px solid #ffe9a6 !important;
+  border-radius:17px !important;
+  background:linear-gradient(180deg,#ffdb75 0%,#e39a24 48%,#a85c12 100%) !important;
+  color:#4a2108 !important;
+  font:900 21px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 6px 0 #71380d,0 10px 15px #00152f99,inset 0 2px 2px #fff8 !important;
+}
+#home .home-admin-name{
+  padding:9px 12px !important;
+  border:1px solid rgba(255,226,153,.85) !important;
+  border-radius:14px !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(2,22,49,.35)) !important;
+  color:#fff0bd !important;
+  font:900 20px Tahoma,Arial,sans-serif !important;
+  text-shadow:0 2px 4px #00152f,0 0 10px rgba(255,218,129,.45) !important;
+  box-shadow:inset 0 1px 4px #ffffff35,0 4px 9px #00152f55 !important;
+}
+#home .home-phone-button{
+  min-height:54px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:2px solid #baffd1 !important;
+  border-radius:17px !important;
+  background:linear-gradient(180deg,#6af2a0 0%,#16a85b 52%,#08713b 100%) !important;
+  color:#fff !important;
+  font:900 21px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 6px 0 #034b2a,0 10px 14px #00152f88,inset 0 2px 3px #ffffff70 !important;
+}
+#home .home-share-button{
+  min-height:60px !important;
+  border:2px solid #ffd8ae !important;
+  border-radius:18px !important;
+  background:linear-gradient(180deg,#ff9874 0%,#ed3944 50%,#a90e28 100%) !important;
+  color:#fff !important;
+  font:900 19px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 6px 0 #650d20,0 10px 15px #00152f99,inset 0 2px 3px #ffffff65 !important;
+}
+#home .home-admin-button:active,
+#home .home-phone-button:active,
+#home .home-share-button:active{
+  transform:translateY(4px) !important;
+  filter:brightness(1.08);
+  box-shadow:0 2px 0 #031b39,0 4px 8px #00152f88 !important;
+}
+@media(max-width:380px){
+  #home .home-action-area{width:92% !important;margin-top:clamp(-150px,-34.5vw,-105px) !important;padding:23px 12px 17px !important;gap:12px !important;}
+  #home .home-admin-button{font-size:19px !important;}
+  #home .home-phone-button{font-size:19px !important;}
+  #home .home-share-button{font-size:17px !important;}
+}
+</style>
+
 </body>
 </html>
