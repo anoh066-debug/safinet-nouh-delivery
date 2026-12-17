@@ -780,6 +780,20 @@ if ("serviceWorker" in navigator) {
 
 <!-- Extend the Christmas scene below the single poster without duplicating the artwork. -->
 <style>
+ 
+/* أزرار دخول طويلة وقسم إدارة واتصال ومشاركة أسفل الملصق */
+#home .home-action-area{position:relative;z-index:3;width:min(92%,520px);margin:18px auto 26px;padding:18px 14px 22px;border:2px solid #f5d66d;border-radius:24px;background:linear-gradient(180deg,rgba(8,54,103,.97),rgba(4,34,75,.99));box-shadow:0 8px 22px #00152f99,inset 0 1px 8px #ffffff30;display:flex;flex-direction:column;gap:11px;align-items:stretch}
+#home .home-role-button{width:100%;min-height:62px;border:2px solid #ffe08a;border-radius:18px;background:linear-gradient(110deg,#fff1a8,#e9a92f 48%,#c77b19);color:#17345c;font:900 21px Tahoma,Arial,sans-serif;box-shadow:0 5px 0 #75450e,0 8px 13px #001b3d88;text-shadow:0 1px #fff8;cursor:pointer;touch-action:manipulation}
+#home .home-role-button span{margin-left:10px;font-size:25px;vertical-align:middle}
+#home .home-role-button:active,#home .home-admin-button:active,#home .home-share-button:active{transform:translateY(3px)}
+#home .home-admin-button{width:100%;min-height:52px;margin-top:9px;border:2px solid #f5d66d;border-radius:16px;background:linear-gradient(120deg,#8f202c,#58101c);color:#fff3ce;font:900 20px Tahoma,Arial,sans-serif;cursor:pointer}
+#home .home-admin-name{color:#fff4d1;font:900 19px Tahoma,Arial,sans-serif;text-align:center;text-shadow:0 2px 5px #00152f}
+#home .home-phone-button{display:block;width:100%;box-sizing:border-box;padding:12px 10px;border:2px solid #b8ffd0;border-radius:30px;background:linear-gradient(#42df80,#08783d);color:white;text-align:center;text-decoration:none;font:900 22px Tahoma,Arial,sans-serif;box-shadow:0 4px 0 #034526}
+#home .home-share-button{width:100%;min-height:58px;border:3px solid #ffe0a5;border-radius:30px;background:linear-gradient(#ff7955,#df1c2a 60%,#990018);color:white;font:900 19px Tahoma,Arial,sans-serif;box-shadow:0 5px 0 #650014,0 8px 15px #00133d99;cursor:pointer}
+
+</style>
+
+<style>
 #home.screen.active{
   min-height:100vh !important;
   min-height:100dvh !important;
@@ -847,12 +861,16 @@ if ("serviceWorker" in navigator) {
 <div class="winter-poster-shell">
 <img class="winter-poster-image" src="/file_00000000cfb48210b1b9cadcb408ef68.png?v=6" alt="واجهة سفينة نوح دليفري الاحتفالية ببابا نويل وأزرار الدخول" fetchpriority="high">
 <button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل أو إيقاف الإشعارات" aria-pressed="false" onclick="toggleSafinetPush()"><span class="push-label">الإشعارات متوقفة</span><span class="push-switch" aria-hidden="true"></span></button>
-<button class="poster-hotspot poster-shops" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
-<button class="poster-hotspot poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
-<button class="poster-hotspot poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
-<button class="poster-hotspot poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
-<a class="poster-hotspot poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
-<button class="poster-hotspot poster-share" id="installAppButton" type="button" aria-label="مشاركة التطبيق وتثبيته" onclick="shareOrInstallApp()"></button>
+</div>
+<div class="home-action-area" dir="rtl" aria-label="قائمة الدخول والتواصل">
+<button class="home-role-button" type="button" onclick="go('customer')"><span>👤</span> دخول العميل</button>
+<button class="home-role-button" type="button" onclick="go('driver')"><span>🛵</span> دخول مندوب التوصيل</button>
+<button class="home-role-button" type="button" onclick="go('merchant')"><span>🏪</span> دخول صاحب المحل</button>
+<button class="home-admin-button" type="button" onclick="go('admin')">إدارة التطبيق</button>
+<div class="home-admin-name">نوح سمارة</div>
+<a class="home-phone-button" href="tel:01094881059">☎ 01094881059</a>
+<button class="home-share-button" id="installAppButton" type="button" onclick="shareOrInstallApp()">مشاركة وتثبيت التطبيق</button>
+</div>
 </div>
 </div>
 
