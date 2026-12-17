@@ -1503,6 +1503,43 @@ async function safinetPushClient(role){
  if(!session||!session.user)throw new Error('افتح حسابك أولاً ثم فعّل الإشعار.');
  return {client,session};
 }
+// صوت الهوية: تجربة واحدة عند التفعيل، ثم مع كل إشعار أثناء فتح التطبيق.
+function playSafinetKlaxon(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  const ctx=new AudioCtx();
+  const beep=(start,duration,frequency)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.16,start+0.025);
+   gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+0.02);
+  };
+  const now=ctx.currentTime;
+  beep(now,0.19,660);beep(now+0.22,0.25,880);
+  setTimeout(()=>ctx.close().catch(()=>{}),900);
+ }catch(e){console.warn('Safinet klaxon:',e);}
+}
+function playSafinetNotificationSound(){
+ if('speechSynthesis'in window&&'SpeechSynthesisUtterance'in window){
+  try{
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance('سفينة نوح دليفري وصلت');
+   utterance.lang='ar-EG';utterance.rate=0.94;utterance.pitch=1;utterance.volume=1;
+   utterance.onend=()=>playSafinetKlaxon();
+   utterance.onerror=()=>playSafinetKlaxon();
+   window.speechSynthesis.speak(utterance);
+   return;
+  }catch(e){console.warn('Safinet speech:',e);}
+ }
+ playSafinetKlaxon();
+}
+if('serviceWorker'in navigator){
+ navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data&&event.data.type==='SAFINET_PUSH_SOUND')playSafinetNotificationSound();
+ });
+}
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
  const enabled=localStorage.getItem('safinet_push_enabled')==='1';
@@ -1585,7 +1622,8 @@ async function toggleSafinetPush(){
    if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
    await navigator.serviceWorker.ready;
    localStorage.setItem('safinet_push_enabled','1');
-   alert('تم تشغيل الإشعارات لهذا الجهاز. سيتم تسجيل الحساب واستقبال إشعارات دوره عند فتح قسمه وتوفر تسجيل الدخول.');
+   playSafinetNotificationSound();
+   alert('تم تشغيل الإشعارات لهذا الجهاز. استمع الآن إلى صوت سفينة نوح دليفري التجريبي. سيتم تسجيل الحساب واستقبال إشعارات دوره عند فتح قسمه وتوفر تسجيل الدخول.');
    const role=currentSafinetPushRole();
    if(['customer','merchant','driver','admin'].includes(role))await syncSafinetPushForRole(role);
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "safinet-shell-v18";
+const CACHE_NAME = "safinet-shell-v19";
 const APP_SHELL = ["/", "/manifest.json", "/icon.svg", "/safinet-noah-icon(1).png?v=6", "/home-screen.jpg.jpg", ];
 
 self.addEventListener("install", event => {
@@ -68,6 +68,14 @@ self.addEventListener("push", event => {
       vibrate: [250, 120, 250, 120, 450],
       data: { url: data.url || "/" }
     });
+    // إذا كان التطبيق مفتوحاً، اطلب من الصفحة تشغيل العبارة والكلاكس.
+    // عند إغلاق التطبيق يظل صوت إشعار النظام والاهتزاز خاضعين لإعدادات الهاتف والمتصفح.
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin)) {
+        client.postMessage({ type: "SAFINET_PUSH_SOUND" });
+      }
+    }
   })());
 });
 self.addEventListener("notificationclick", event => {
