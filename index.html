@@ -453,7 +453,16 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home .poster-admin{left:19%;top:76%;width:62%;height:8%}
 #home .poster-phone{left:21%;top:84%;width:59%;height:7.5%}
 #home .poster-share{left:18%;top:91.5%;width:64%;height:7.5%}
-#home #safinetPushToggle{font-size:0;color:transparent}
+#home #safinetPushToggle{font-size:0;color:#fff;left:2%;top:1%;width:43%;height:7.5%;display:flex;align-items:center;justify-content:space-evenly;gap:5px;padding:5px 9px;border:2px solid #ffe28a;border-radius:999px;background:linear-gradient(145deg,#073b91,#031d55);box-shadow:0 3px 0 #06163a,0 5px 12px #00112fbb;line-height:1;direction:rtl}
+#home #safinetPushToggle .push-label{font:900 clamp(10px,2.8vw,15px) Tahoma,Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 2px #001}
+#home #safinetPushToggle .push-switch{position:relative;flex:0 0 42px;width:42px;height:24px;border-radius:20px;background:#788398;border:1px solid #ffffffa8;box-shadow:inset 0 2px 4px #0005;transition:background .2s}
+#home #safinetPushToggle .push-switch:after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0007;transition:transform .2s}
+#home #safinetPushToggle.enabled{background:linear-gradient(145deg,#087a45,#034d31)}
+#home #safinetPushToggle.enabled .push-switch{background:#20c875}
+#home #safinetPushToggle.enabled .push-switch:after{transform:translateX(-18px)}
+#home #safinetPushToggle.push-error{background:linear-gradient(145deg,#8b2525,#4b1010)}
+#home #safinetPushToggle:disabled{opacity:.75}
+@media(max-width:380px){#home #safinetPushToggle .push-label{font-size:10px}#home #safinetPushToggle .push-switch{flex-basis:36px;width:36px;height:22px}#home #safinetPushToggle .push-switch:after{width:16px;height:16px}#home #safinetPushToggle.enabled .push-switch:after{transform:translateX(-14px)}}
 @media(min-width:700px){#home .winter-poster-shell{max-width:520px}}
 
 
@@ -775,7 +784,7 @@ if ("serviceWorker" in navigator) {
 <div class="winter-home poster-home" dir="rtl">
 <div class="winter-poster-shell">
 <img class="winter-poster-image" src="/file_00000000cfb48210b1b9cadcb408ef68.png?v=6" alt="واجهة سفينة نوح دليفري الاحتفالية ببابا نويل وأزرار الدخول" fetchpriority="high">
-<button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل الإشعارات" onclick="toggleSafinetPush()"></button>
+<button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل أو إيقاف الإشعارات" aria-pressed="false" onclick="toggleSafinetPush()"><span class="push-label">الإشعارات متوقفة</span><span class="push-switch" aria-hidden="true"></span></button>
 <button class="poster-hotspot poster-shops" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
 <button class="poster-hotspot poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
 <button class="poster-hotspot poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
@@ -1506,7 +1515,7 @@ async function updateSafinetPushToggle(){
   }
  }catch(e){console.warn('Safinet push status:',e);}
  const permission=('Notification'in window)?Notification.permission:'unsupported';
- button.textContent=enabled?'الإشعارات مفعّلة — اضغط للإيقاف':'الإشعارات متوقفة — اضغط للتشغيل';
+ button.innerHTML='<span class="push-label">'+(enabled?'الإشعارات مفعّلة':'الإشعارات متوقفة')+'</span><span class="push-switch" aria-hidden="true"></span>';button.setAttribute('aria-label',enabled?'إيقاف الإشعارات':'تشغيل الإشعارات');
  button.classList.toggle('enabled',enabled&&permission==='granted');
  button.classList.toggle('push-error',permission==='denied');
  button.setAttribute('aria-pressed',enabled?'true':'false');
