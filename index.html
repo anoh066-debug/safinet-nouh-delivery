@@ -436,7 +436,28 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home .winter-phone{display:block;margin:8px auto 0;padding:8px 15px;width:90%;max-width:340px;border:2px solid #fff;border-radius:30px;background:linear-gradient(#42e779,#078b45 65%,#00602e);color:#fff;text-decoration:none;font-size:clamp(21px,6vw,28px);font-weight:900;box-shadow:0 5px 0 #034526,0 8px 15px #00133d80;text-shadow:0 2px 3px #034526}
 #home .winter-share{display:block;width:100%;max-width:440px;margin:18px auto 0;min-height:58px;border:3px solid #ffd9a1;border-radius:30px;background:linear-gradient(#ff7955,#e51b22 55%,#a90018);color:#fff;font-size:20px;font-weight:900;box-shadow:0 7px 0 #6b0014,0 12px 20px #00133d99,inset 0 3px 8px #ffffffa6;text-shadow:0 2px 4px #700}
 #home #safinetPushToggle{position:absolute;top:10px;left:10px}
-@media(max-width:380px){#home .winter-home{padding:72px 8px 20px}#home .winter-brand{max-width:100%;margin-top:10px;padding:10px 7px 9px}#home .winter-brand h1{font-size:clamp(29px,8vw,38px)}#home .winter-brand strong{font-size:clamp(20px,5.5vw,26px);padding:3px 22px}#home .winter-role{min-height:190px;padding:28px 4px 10px}#home .winter-role .role-icon{font-size:34px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:13px}#home .winter-role .role-go{width:28px;height:28px}}
+
+#home .home-action-area::after{
+  content:"🎁     ⛄     🎄     ✨     🎄     ⛄     🎁";
+  display:block;
+  order:10;
+  width:100%;
+  padding:5px 2px 0;
+  color:#fff;
+  text-align:center;
+  font:900 22px Tahoma,Arial,sans-serif;
+  text-shadow:0 2px 5px #17345d99;
+  pointer-events:none;
+}
+#home .home-admin-button{
+  background:linear-gradient(180deg,#fff09b 0%,#ffc43d 52%,#ed8b22 100%) !important;
+  color:#65300b !important;
+}
+#home .home-admin-name{
+  background:linear-gradient(90deg,#e64e68,#9d4bb4,#287bc0) !important;
+  border:2px solid #ffe7a1 !important;
+}
+\n@media(max-width:380px){#home .winter-home{padding:72px 8px 20px}#home .winter-brand{max-width:100%;margin-top:10px;padding:10px 7px 9px}#home .winter-brand h1{font-size:clamp(29px,8vw,38px)}#home .winter-brand strong{font-size:clamp(20px,5.5vw,26px);padding:3px 22px}#home .winter-role{min-height:190px;padding:28px 4px 10px}#home .winter-role .role-icon{font-size:34px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:13px}#home .winter-role .role-go{width:28px;height:28px}}
 @media(prefers-reduced-motion:no-preference){#home .winter-role:hover{filter:brightness(1.08);transform:perspective(500px) translateY(-3px)}}
 
 
@@ -2897,19 +2918,23 @@ document.addEventListener('DOMContentLoaded',()=>{
 /* تنسيق ثلاثي الأبعاد متناسق مع مشهد بابا نويل */
 #home .home-action-area{
   position:relative !important;
-  width:min(90%,500px) !important;
+  width:min(92%,500px) !important;
   margin:14px auto 30px !important;
-  padding:25px 16px 20px !important;
+  padding:34px 16px 25px !important;
   gap:14px !important;
-  border:2px solid #f7d77d !important;
-  border-radius:26px !important;
+  border:3px solid #fff0b5 !important;
+  border-radius:28px !important;
   background:
-    radial-gradient(ellipse at 50% 0%,rgba(125,201,244,.28),transparent 58%),
-    linear-gradient(155deg,rgba(24,77,119,.98),rgba(5,34,70,.99) 72%) !important;
-  box-shadow:0 10px 0 #031b39,0 16px 28px rgba(0,12,32,.58),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -5px 12px rgba(0,0,0,.25) !important;
+    radial-gradient(circle at 8% 18%,#fff8 0 3px,transparent 4px),
+    radial-gradient(circle at 88% 28%,#fff9 0 3px,transparent 4px),
+    radial-gradient(circle at 20% 82%,#ffe7a8 0 4px,transparent 5px),
+    radial-gradient(circle at 78% 78%,#fff 0 3px,transparent 4px),
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.48),transparent 52%),
+    linear-gradient(145deg,#087fbd 0%,#1a9bc0 32%,#2768ad 68%,#713b91 100%) !important;
+  box-shadow:0 9px 0 #174675,0 15px 26px rgba(0,20,55,.36),inset 0 2px 0 #ffffffa8,inset 0 -5px 12px #082c5a44 !important;
 }
 #home .home-action-area::before{
-  content:"❄  ✦  ❄";
+  content:"🎄  🎁  ❄  ✨  🎅  ✨  ❄  🎁  🎄";
   position:absolute;
   top:5px;
   left:0;right:0;
