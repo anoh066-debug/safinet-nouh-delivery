@@ -439,6 +439,23 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 @media(max-width:380px){#home .winter-home{padding:72px 8px 20px}#home .winter-brand{max-width:100%;margin-top:10px;padding:10px 7px 9px}#home .winter-brand h1{font-size:clamp(29px,8vw,38px)}#home .winter-brand strong{font-size:clamp(20px,5.5vw,26px);padding:3px 22px}#home .winter-role{min-height:190px;padding:28px 4px 10px}#home .winter-role .role-icon{font-size:34px}#home .winter-role small{font-size:10px}#home .winter-role b{font-size:13px}#home .winter-role .role-go{width:28px;height:28px}}
 @media(prefers-reduced-motion:no-preference){#home .winter-role:hover{filter:brightness(1.08);transform:perspective(500px) translateY(-3px)}}
 
+
+/* Christmas poster home: one real artwork with transparent accessible hit areas. */
+#home .winter-home.poster-home{min-height:0;height:auto;padding:0;margin:0;background:none;overflow:visible}
+#home .winter-poster-shell{position:relative;width:100%;max-width:560px;margin:0 auto;line-height:0;isolation:isolate}
+#home .winter-poster-image{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+#home .poster-hotspot{position:absolute;display:block;z-index:2;margin:0;padding:0;border:0;border-radius:18px;background:rgba(255,255,255,0.001);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home .poster-hotspot:focus-visible{outline:3px solid #fff;outline-offset:2px;background:rgba(255,255,255,.12)}
+#home .poster-notifications{left:2%;top:1%;width:39%;height:7.5%}
+#home .poster-shops{left:1%;top:49%;width:32%;height:27%}
+#home .poster-driver{left:34%;top:49%;width:32%;height:27%}
+#home .poster-customer{left:67%;top:49%;width:32%;height:27%}
+#home .poster-admin{left:19%;top:76%;width:62%;height:8%}
+#home .poster-phone{left:21%;top:84%;width:59%;height:7.5%}
+#home .poster-share{left:18%;top:91.5%;width:64%;height:7.5%}
+#home #safinetPushToggle{font-size:0;color:transparent}
+@media(min-width:700px){#home .winter-poster-shell{max-width:520px}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -691,21 +708,18 @@ if ("serviceWorker" in navigator) {
 </head>
 <body>
 <main class="app">
-<button id="safinetPushToggle" type="button" onclick="toggleSafinetPush()">تفعيل الإشعار</button>
 <section id="home" class="screen active">
-<div class="winter-home">
-<div class="winter-brand"><h1>سفينة نوح</h1><strong>دليفري</strong></div>
-<div class="winter-tagline">كل طلباتك في مكان واحد</div>
-<div class="winter-city">📍 مدينة السادات</div>
-<div class="winter-intro">اطلب من محلات مدينة السادات والتوصيل لحد باب البيت</div>
-<div class="winter-roles">
-<button class="winter-role role-shops" type="button" onclick="go('merchant')"><span class="role-icon">🏪</span><b>أصحاب المحلات</b><small>سجّل محلك وأضف بياناتك</small><span class="role-go">›</span></button>
-<button class="winter-role role-rider" type="button" onclick="go('driver')"><span class="role-icon">🛵</span><b>مندوب توصيل</b><small>سجّل وابدأ تستقبل طلبات الشغل</small><span class="role-go">›</span></button>
-<button class="winter-role role-customer" type="button" onclick="go('customer')"><span class="role-icon">🛒</span><b>عميل</b><small>اطلب احتياجاتك لحد باب البيت</small><span class="role-go">›</span></button>
+<div class="winter-home poster-home" dir="rtl">
+<div class="winter-poster-shell">
+<img class="winter-poster-image" src="/file_00000000cfb48210b1b9cadcb408ef68.png?v=6" alt="واجهة سفينة نوح دليفري الاحتفالية ببابا نويل وأزرار الدخول" fetchpriority="high">
+<button id="safinetPushToggle" class="poster-hotspot poster-notifications" type="button" aria-label="تفعيل الإشعارات" onclick="toggleSafinetPush()"></button>
+<button class="poster-hotspot poster-shops" type="button" aria-label="دخول أصحاب المحلات" onclick="go('merchant')"></button>
+<button class="poster-hotspot poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
+<button class="poster-hotspot poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
+<button class="poster-hotspot poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
+<a class="poster-hotspot poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
+<button class="poster-hotspot poster-share" id="installAppButton" type="button" aria-label="مشاركة التطبيق وتثبيته" onclick="shareOrInstallApp()"></button>
 </div>
-<div class="winter-admin"><button type="button" onclick="go('admin')">إدارة التطبيق – نوح سمارة</button></div>
-<a class="winter-phone" href="tel:01094881059">☎ 01094881059</a>
-<button class="winter-share" id="installAppButton" type="button" onclick="shareOrInstallApp()">❄ مشاركة التطبيق وتثبيته 🎁</button>
 </div>
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
