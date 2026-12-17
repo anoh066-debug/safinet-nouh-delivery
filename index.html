@@ -1,5 +1,4 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!doctype html><html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
@@ -444,15 +443,19 @@ input,select{width:100%;padding:14px;border:1px solid #91b4ef;border-radius:12px
 #home.screen.active{padding:0;background:#071d55;min-height:100vh;min-height:100dvh}
 #home .home-poster{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:2/3;overflow:hidden;background:#071d55}
 #home .home-poster>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
-#home .poster-hit{position:absolute;display:block;z-index:8;border:0;background:transparent;border-radius:7%;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#home .poster-hit:focus-visible{outline:3px solid #fff;outline-offset:-5px;background:#ffffff25}
-#home .poster-customer{left:7%;top:42%;width:42%;height:21%}
-#home .poster-driver{left:52%;top:42%;width:42%;height:21%}
-#home .poster-merchant{left:7%;top:65%;width:42%;height:21%}
-#home .poster-admin{left:52%;top:65%;width:42%;height:21%}
-#home .poster-phone{position:absolute;z-index:9;left:22%;top:88%;width:56%;height:8%;display:block;background:transparent;border:0;border-radius:12px;touch-action:manipulation}
-#home .poster-phone:focus-visible{outline:3px solid #fff;background:#ffffff25}
-#home .home-poster button:active{background:#ffffff20}
+
+/* مواضع الضغط المطابقة للصورة الثانية: الإشعارات + 3 هدايا + الإدارة + المشاركة */
+#safinetPushToggle{display:none!important}
+#home .poster-hit{position:absolute;display:block;z-index:8;border:0;background:transparent;border-radius:8%;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home .poster-notifications{left:3%;top:1%;width:40%;height:9%}
+#home .poster-shops{left:1%;top:54%;width:33%;height:24%}
+#home .poster-driver{left:34%;top:54%;width:33%;height:24%}
+#home .poster-customer{left:67%;top:54%;width:32%;height:24%}
+#home .poster-admin{left:20%;top:78%;width:62%;height:12%}
+#home .poster-phone{position:absolute;z-index:9;left:25%;top:84%;width:50%;height:6%;display:block;background:transparent;border:0;border-radius:12px;touch-action:manipulation}
+#home .poster-share{position:absolute;z-index:9;left:18%;top:90%;width:68%;height:9%;display:block;background:transparent;border:0;border-radius:20px;cursor:pointer;touch-action:manipulation}
+#home .poster-hit:focus-visible,#home .poster-phone:focus-visible,#home .poster-share:focus-visible{outline:3px solid #fff;outline-offset:-5px;background:#ffffff25}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
@@ -709,11 +712,13 @@ if ("serviceWorker" in navigator) {
 <section id="home" class="screen active">
 <div class="home-poster" aria-label="الواجهة الاحتفالية لسفينة نوح دليفري">
 <img src="/file_00000000cfb48210b1b9cadcb408ef68.png" alt="سفينة نوح دليفري - واجهة احتفالية بأزرار العميل والمندوب وصاحب المحل والإدارة">
-<button class="poster-hit poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
+<button class="poster-hit poster-notifications" type="button" aria-label="تفعيل الإشعارات" onclick="toggleSafinetPush()"></button>
+<button class="poster-hit poster-shops" type="button" aria-label="تسجيل أصحاب المحلات" onclick="go('merchant')"></button>
 <button class="poster-hit poster-driver" type="button" aria-label="دخول مندوب التوصيل" onclick="go('driver')"></button>
-<button class="poster-hit poster-merchant" type="button" aria-label="تسجيل صاحب المحل" onclick="go('merchant')"></button>
+<button class="poster-hit poster-customer" type="button" aria-label="دخول العميل" onclick="go('customer')"></button>
 <button class="poster-hit poster-admin" type="button" aria-label="إدارة التطبيق" onclick="go('admin')"></button>
 <a class="poster-phone" href="tel:01094881059" aria-label="الاتصال بإدارة التطبيق"></a>
+<button class="poster-share" type="button" aria-label="مشاركة التطبيق وتثبيته" onclick="shareOrInstallApp()"></button>
 </div>
 </section>
 <div id="shareInstallMenu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="خيارات مشاركة وتثبيت التطبيق" onclick="if(event.target===this)closeShareInstallMenu()">
