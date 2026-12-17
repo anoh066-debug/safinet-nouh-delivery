@@ -1496,17 +1496,27 @@ async function safinetPushClient(role){
 }
 async function updateSafinetPushToggle(){
  const button=document.getElementById('safinetPushToggle');if(!button)return;
- const allowed='Notification'in window&&Notification.permission==='granted';
- const state=button.dataset.subscriptionStatus||'';
- button.textContent=!allowed?'تفعيل الإشعارات':state==='saved'?'الإشعارات مسجلة لهذا الحساب':state==='pending'?'جارٍ تسجيل اشتراك الحساب…':state==='error'?'الإذن مسموح — تعذر تسجيل الحساب':'إذن الهاتف مسموح — افتح حسابك لتسجيله';
- button.classList.toggle('enabled',allowed);
- button.classList.toggle('push-error',state==='error');
- button.setAttribute('aria-pressed',allowed?'true':'false');
+ const enabled=localStorage.getItem('safinet_push_enabled')==='1';
+ let hasSubscription=false;
+ try{
+  if('serviceWorker'in navigator){
+   const registration=await navigator.serviceWorker.getRegistration('/');
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   hasSubscription=!!subscription;
+  }
+ }catch(e){console.warn('Safinet push status:',e);}
+ const permission=('Notification'in window)?Notification.permission:'unsupported';
+ button.textContent=enabled?'الإشعارات مفعّلة — اضغط للإيقاف':'الإشعارات متوقفة — اضغط للتشغيل';
+ button.classList.toggle('enabled',enabled&&permission==='granted');
+ button.classList.toggle('push-error',permission==='denied');
+ button.setAttribute('aria-pressed',enabled?'true':'false');
+ button.title=permission==='denied'?'إذن الإشعارات مرفوض من إعدادات Chrome. اسمح به من إعدادات الموقع.':enabled?(hasSubscription?'الإشعارات مفعّلة على هذا الجهاز. اضغط لإيقافها.':'تم تشغيل الإشعارات لهذا الجهاز. سيتم تسجيل الحساب عند فتح قسمه. اضغط لإيقافها.'):'الإشعارات متوقفة على هذا الجهاز. اضغط لتشغيلها.';
 }
 
 async function syncSafinetPushForRole(role){
  const button=document.getElementById('safinetPushToggle');
  try{
+  if(localStorage.getItem('safinet_push_enabled')!=='1')return;
   if(!['customer','merchant','driver','admin'].includes(role))return;
   if(!('Notification'in window)||Notification.permission!=='granted')return;
   if(button){button.dataset.subscriptionStatus='pending';button.dataset.subscriptionRole=role;button.title='جارٍ تسجيل اشتراك الإشعارات لهذا الحساب.';updateSafinetPushToggle();}
@@ -1515,13 +1525,13 @@ async function syncSafinetPushForRole(role){
   await updateSafinetPushToggle();
  }catch(e){
   console.warn('Safinet push auto-sync:',e&&e.message?e.message:e);
-  if(button){button.dataset.subscriptionStatus='error';button.dataset.subscriptionRole=role;button.title='إذن الهاتف مسموح، لكن لم يتم حفظ اشتراك هذا الحساب: '+(e&&e.message?e.message:'خطأ غير معروف');}
+  if(button){button.dataset.subscriptionStatus='error';button.dataset.subscriptionRole=role;button.title='تعذر تسجيل اشتراك هذا الحساب: '+(e&&e.message?e.message:'خطأ غير معروف');}
   await updateSafinetPushToggle();
  }
 }
 async function enableSafinetPush(role){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
- if(Notification.permission!=='granted')throw new Error('لم يكتمل إذن الإشعارات. اضغط تفعيل الإشعار واختر سماح من نافذة الهاتف.');
+ if(Notification.permission!=='granted')throw new Error('لم يكتمل إذن الإشعارات. اضغط تشغيل الإشعارات واختر سماح من نافذة الهاتف.');
  const {client,session}=await safinetPushClient(role);
  const cfg=getSB();
  const keyResponse=await fetch(cfg.url+'/functions/v1/safinet-push-dispatch/public-key',{headers:{'apikey':cfg.key}});
@@ -1545,19 +1555,32 @@ async function toggleSafinetPush(){
  button.disabled=true;
  try{
   if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('هذا المتصفح لا يدعم إشعارات الهاتف. افتح التطبيق من Chrome وحدّثه.');
-  if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من أذونات الموقع في Chrome.');
-  if(Notification.permission!=='granted'){
-   const permission=await Notification.requestPermission();
-   if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح».');
-  }
+  const enabled=localStorage.getItem('safinet_push_enabled')==='1';
   let registration=await navigator.serviceWorker.getRegistration('/');
-  if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
-  button.textContent='إذن الإشعارات مسموح على الجهاز';
-  button.classList.add('enabled');
-  button.title='تم السماح من المتصفح فقط. يتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.';
-  alert('تم السماح لإشعارات Chrome على هذا الجهاز. هذا لا يعني أن الحساب سُجّل بعد؛ سيتم حفظ اشتراك كل حساب عند فتح قسمه وتوفر جلسة الدخول.');
- }catch(e){alert('تعذر تفعيل الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
+  if(enabled){
+   const subscription=registration?await registration.pushManager.getSubscription():null;
+   if(subscription){
+    const stopped=await subscription.unsubscribe();
+    if(!stopped)throw new Error('لم يؤكد الهاتف إيقاف الاشتراك. حاول مرة أخرى.');
+   }
+   localStorage.setItem('safinet_push_enabled','0');
+   button.dataset.subscriptionStatus='';
+   button.dataset.subscriptionRole='';
+   alert('تم إيقاف استقبال الإشعارات على هذا الجهاز.');
+  }else{
+   if(Notification.permission==='denied')throw new Error('إذن الإشعارات مرفوض من إعدادات الهاتف. اسمح به من أذونات الموقع في Chrome ثم حاول مرة أخرى.');
+   if(Notification.permission!=='granted'){
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('لم تسمح بإشعارات الهاتف. اختر «سماح».');
+   }
+   if(!registration)registration=await navigator.serviceWorker.register('/sw.js');
+   await navigator.serviceWorker.ready;
+   localStorage.setItem('safinet_push_enabled','1');
+   alert('تم تشغيل الإشعارات لهذا الجهاز. سيتم تسجيل الحساب واستقبال إشعارات دوره عند فتح قسمه وتوفر تسجيل الدخول.');
+   const role=currentSafinetPushRole();
+   if(['customer','merchant','driver','admin'].includes(role))await syncSafinetPushForRole(role);
+  }
+ }catch(e){alert('تعذر تغيير حالة الإشعارات: '+(e.message||'تحقق من إعدادات الهاتف والاتصال.'));}
  finally{button.disabled=false;await updateSafinetPushToggle();}
 }
 
