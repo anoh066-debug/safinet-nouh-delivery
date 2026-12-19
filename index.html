@@ -2989,3 +2989,60 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 </body>
 </html>
+
+<style>
+/* توحيد نهائي لأزرار الواجهة الرئيسية والجزء السفلي مع ملصق الشتاء */
+#home .winter-home.poster-home{background:linear-gradient(180deg,#061746 0%,#0a2e65 100%)}
+#home .winter-poster-shell{border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 9px 24px #00133488}
+#home .winter-poster-image{filter:saturate(1.06) contrast(1.025)}
+#home .poster-hotspot{border-radius:22px}
+#home .winter-role{
+ min-height:clamp(150px,43vw,205px)!important;
+ padding:25px 6px 12px!important;
+ border:2px solid #fff1c4!important;border-radius:22px!important;
+ box-shadow:0 6px 0 #03143d,0 11px 18px #00102f99,inset 0 2px 8px #ffffff80!important;
+}
+#home .winter-role:before{background:linear-gradient(135deg,#fff5b8,#ffc23d 55%,#e67b16)!important;border-color:#fff9!important}
+#home .winter-role:after{background:#ffe36a!important;border-color:#fff!important}
+#home .role-shops{background:linear-gradient(145deg,#69f5a0 0%,#12a85c 54%,#07572f 100%)!important}
+#home .role-rider{background:linear-gradient(145deg,#fff18b 0%,#ffad26 52%,#d64a12 100%)!important;color:#54200a!important}
+#home .role-customer{background:linear-gradient(145deg,#ff9be8 0%,#bd45d8 52%,#6423a8 100%)!important}
+#home .winter-role b{font-size:clamp(14px,3.9vw,19px)!important;text-shadow:0 2px 4px #00143d!important}
+#home .winter-role small{font-size:clamp(10px,2.7vw,12px)!important}
+#home .winter-role .role-icon{filter:drop-shadow(0 4px 3px #00143d99)!important}
+#home .winter-admin{
+ margin:14px auto 9px!important;padding:12px!important;
+ border:2px solid #fff0a8!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#ffe88a 0%,#e9a52d 46%,#9a4b13 100%)!important;
+ box-shadow:0 6px 0 #51270e,0 10px 18px #00133499,inset 0 2px 7px #fff9!important;
+}
+#home .winter-admin button{color:#54240a!important;font-size:clamp(17px,5vw,22px)!important;text-shadow:0 1px 1px #fff8!important}
+#home .winter-phone{
+ min-height:52px!important;margin:9px auto 0!important;
+ border:2px solid #d6ffe5!important;border-radius:19px!important;
+ background:linear-gradient(180deg,#70f6a5 0%,#13a85c 55%,#056235 100%)!important;
+ box-shadow:0 5px 0 #034326,0 9px 15px #00133488,inset 0 2px 5px #fff9!important;
+}
+#home .winter-share{
+ min-height:54px!important;margin:13px auto 0!important;
+ border:2px solid #ffe0bd!important;border-radius:19px!important;
+ background:linear-gradient(180deg,#ffad83 0%,#ed4a4e 53%,#a90e2b 100%)!important;
+ box-shadow:0 5px 0 #650d20,0 9px 16px #00133499,inset 0 2px 6px #fff9!important;
+}
+#home .winter-admin:active,#home .winter-phone:active,#home .winter-share:active{transform:translateY(3px);filter:brightness(1.08)}
+#home .winter-home .home-footer,
+#home .winter-home .home-action-area{
+ border:2px solid #ffe7a1!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#0c5794 0%,#123c78 54%,#39245f 100%)!important;
+ color:#fff!important;box-shadow:0 7px 0 #03143d,0 12px 20px #00133499,inset 0 2px 8px #ffffff35!important;
+}
+#home .winter-home .home-footer a{color:#ffe47a!important}
+@media(max-width:380px){
+ #home .winter-role{min-height:145px!important;padding:23px 4px 9px!important}
+ #home .winter-role .role-icon{font-size:32px!important}
+ #home .winter-role b{font-size:13px!important}
+ #home .winter-admin{margin-top:11px!important;padding:9px!important}
+ #home .winter-phone{min-height:47px!important;font-size:20px!important}
+ #home .winter-share{min-height:49px!important;font-size:17px!important}
+}
+</style>
