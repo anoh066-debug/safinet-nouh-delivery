@@ -3048,3 +3048,66 @@ document.addEventListener('DOMContentLoaded',()=>{
  #home .home-share-button{min-height:48px!important;font-size:16px!important}
 }
 </style>
+
+<style>
+/* اللمسة النهائية للجزء السفلي فقط — لا تؤثر على صورة الملصق أو أزرارها */
+#home .home-action-area{
+  gap:12px!important;
+  padding:18px 16px 22px!important;
+  border:3px solid #ffe7a1!important;
+  border-radius:28px 28px 24px 24px!important;
+  background:
+    radial-gradient(circle at 12% 12%,#ffffff45 0 2px,transparent 4px),
+    radial-gradient(circle at 88% 24%,#ffe9a855 0 3px,transparent 5px),
+    linear-gradient(155deg,#087da9 0%,#146eaa 48%,#303b86 100%)!important;
+  box-shadow:inset 0 3px 12px #ffffff55,0 8px 18px #00133499!important;
+}
+#home .home-admin-button,
+#home .home-phone-button,
+#home .home-share-button{
+  min-height:62px!important;
+  border-radius:22px!important;
+  letter-spacing:0!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#home .home-admin-button{
+  border-width:3px!important;
+  box-shadow:0 6px 0 #75400e,0 9px 15px #00133488,inset 0 3px 8px #fff!important;
+}
+#home .home-admin-name{
+  width:100%!important;
+  max-width:100%!important;
+  min-height:58px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  border:2px solid #ffe6a4!important;
+  border-radius:20px!important;
+  background:linear-gradient(100deg,#174b91,#326ca7,#65449a)!important;
+  color:#fff4d1!important;
+  font-size:clamp(19px,5vw,24px)!important;
+  box-shadow:inset 0 2px 7px #ffffff45,0 5px 10px #00133466!important;
+}
+#home .home-phone-button{
+  border-width:3px!important;
+  box-shadow:0 6px 0 #06472d,0 9px 15px #00133488,inset 0 3px 8px #fff9!important;
+}
+#home .home-share-button{
+  min-height:66px!important;
+  border-width:3px!important;
+  box-shadow:0 6px 0 #701528,0 9px 15px #00133499,inset 0 3px 8px #ffffffaa!important;
+}
+#home .home-admin-button:focus-visible,
+#home .home-phone-button:focus-visible,
+#home .home-share-button:focus-visible{
+  outline:3px solid #fff!important;
+  outline-offset:3px!important;
+}
+@media(max-width:380px){
+  #home .home-action-area{gap:9px!important;padding:14px 11px 17px!important}
+  #home .home-admin-button,#home .home-phone-button{min-height:54px!important}
+  #home .home-admin-name{min-height:50px!important;font-size:18px!important}
+  #home .home-share-button{min-height:56px!important;font-size:16px!important}
+}
+</style>
