@@ -2919,7 +2919,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 #home .home-action-area{
   position:relative !important;
   width:min(90%,500px) !important;
-  margin:clamp(-112px,-29vw,-84px) auto 22px !important;
+  margin:0 auto 22px !important;
   padding:27px 14px 17px !important;
   gap:9px !important;
   border:2px solid #fff0b5 !important;
@@ -2979,7 +2979,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   box-shadow:0 1px 0 #031b39,0 3px 7px #00152f77 !important;
 }
 @media(max-width:380px){
-  #home .home-action-area{width:90% !important;margin-top:clamp(-112px,-29vw,-84px) !important;padding:22px 11px 14px !important;gap:8px !important;}
+  #home .home-action-area{width:90% !important;margin-top:0 !important;padding:22px 11px 14px !important;gap:8px !important;}
   #home .home-admin-button{font-size:17px !important;min-height:43px !important;}
   #home .home-admin-name{font-size:15px !important;padding:4px 8px !important;}
   #home .home-phone-button{font-size:17px !important;min-height:42px !important;}
@@ -2989,125 +2989,3 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 </body>
 </html>
-
-<style>
-/* تنسيق الجزء السفلي فقط أسفل صورة بابا نويل — دون لمس الصورة أو أزرارها */
-#home .home-action-area{
- display:grid!important;gap:10px!important;
- margin:0 auto!important;padding:16px 14px 20px!important;
- width:100%!important;box-sizing:border-box!important;
- border:2px solid #ffe7a1!important;border-top:3px solid #ffd66b!important;
- border-radius:0 0 24px 24px!important;
- background:linear-gradient(155deg,#073b78 0%,#0b5792 48%,#182e67 100%)!important;
- box-shadow:inset 0 3px 10px #ffffff35,0 7px 18px #00133488!important;
-}
-#home .home-admin-button,
-#home .home-phone-button,
-#home .home-share-button{
- display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;min-height:49px!important;margin:0!important;padding:10px 14px!important;
- box-sizing:border-box!important;border-radius:17px!important;
- font-family:Tahoma,Arial,sans-serif!important;font-weight:900!important;
- text-decoration:none!important;cursor:pointer!important;
- transition:transform .15s,filter .15s!important;
-}
-#home .home-admin-button{
- border:2px solid #fff0a8!important;
- background:linear-gradient(180deg,#fff2a7 0%,#ffc84b 52%,#d98220 100%)!important;
- color:#63300a!important;
- box-shadow:0 5px 0 #75400e,0 8px 13px #00133477,inset 0 2px 6px #fff!important;
- font-size:19px!important;
-}
-#home .home-admin-name{
- justify-self:center!important;width:max-content!important;max-width:100%!important;
- margin:-3px auto 2px!important;padding:6px 18px!important;
- border:1px solid #ffe6a4!important;border-radius:999px!important;
- background:linear-gradient(100deg,#174b91,#65449a,#b33d75)!important;
- color:#fff!important;font-size:15px!important;font-weight:900!important;
- text-align:center!important;box-shadow:0 3px 8px #00133488!important;
-}
-#home .home-phone-button{
- border:2px solid #d9ffe8!important;
- background:linear-gradient(180deg,#7af5ad 0%,#16a65e 55%,#08613a 100%)!important;
- color:#fff!important;font-size:clamp(19px,5vw,24px)!important;direction:ltr!important;
- box-shadow:0 5px 0 #06472d,0 8px 13px #00133477,inset 0 2px 6px #fff9!important;
-}
-#home .home-share-button{
- min-height:53px!important;border:2px solid #ffe0c4!important;
- background:linear-gradient(180deg,#ffb18b 0%,#ed5352 53%,#ad1933 100%)!important;
- color:#fff!important;font-size:18px!important;
- box-shadow:0 5px 0 #701528,0 8px 14px #00133488,inset 0 2px 6px #fff9!important;
-}
-#home .home-admin-button:active,
-#home .home-phone-button:active,
-#home .home-share-button:active{transform:translateY(3px)!important;filter:brightness(1.08)!important}
-@media(max-width:380px){
- #home .home-action-area{gap:8px!important;padding:13px 11px 16px!important}
- #home .home-admin-button{min-height:45px!important;font-size:17px!important}
- #home .home-phone-button{min-height:45px!important;font-size:19px!important}
- #home .home-share-button{min-height:48px!important;font-size:16px!important}
-}
-</style>
-
-<style>
-/* اللمسة النهائية للجزء السفلي فقط — لا تؤثر على صورة الملصق أو أزرارها */
-#home .home-action-area{
-  gap:12px!important;
-  padding:18px 16px 22px!important;
-  border:3px solid #ffe7a1!important;
-  border-radius:28px 28px 24px 24px!important;
-  background:
-    radial-gradient(circle at 12% 12%,#ffffff45 0 2px,transparent 4px),
-    radial-gradient(circle at 88% 24%,#ffe9a855 0 3px,transparent 5px),
-    linear-gradient(155deg,#087da9 0%,#146eaa 48%,#303b86 100%)!important;
-  box-shadow:inset 0 3px 12px #ffffff55,0 8px 18px #00133499!important;
-}
-#home .home-admin-button,
-#home .home-phone-button,
-#home .home-share-button{
-  min-height:62px!important;
-  border-radius:22px!important;
-  letter-spacing:0!important;
-  -webkit-tap-highlight-color:transparent;
-}
-#home .home-admin-button{
-  border-width:3px!important;
-  box-shadow:0 6px 0 #75400e,0 9px 15px #00133488,inset 0 3px 8px #fff!important;
-}
-#home .home-admin-name{
-  width:100%!important;
-  max-width:100%!important;
-  min-height:58px!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  box-sizing:border-box!important;
-  border:2px solid #ffe6a4!important;
-  border-radius:20px!important;
-  background:linear-gradient(100deg,#174b91,#326ca7,#65449a)!important;
-  color:#fff4d1!important;
-  font-size:clamp(19px,5vw,24px)!important;
-  box-shadow:inset 0 2px 7px #ffffff45,0 5px 10px #00133466!important;
-}
-#home .home-phone-button{
-  border-width:3px!important;
-  box-shadow:0 6px 0 #06472d,0 9px 15px #00133488,inset 0 3px 8px #fff9!important;
-}
-#home .home-share-button{
-  min-height:66px!important;
-  border-width:3px!important;
-  box-shadow:0 6px 0 #701528,0 9px 15px #00133499,inset 0 3px 8px #ffffffaa!important;
-}
-#home .home-admin-button:focus-visible,
-#home .home-phone-button:focus-visible,
-#home .home-share-button:focus-visible{
-  outline:3px solid #fff!important;
-  outline-offset:3px!important;
-}
-@media(max-width:380px){
-  #home .home-action-area{gap:9px!important;padding:14px 11px 17px!important}
-  #home .home-admin-button,#home .home-phone-button{min-height:54px!important}
-  #home .home-admin-name{min-height:50px!important;font-size:18px!important}
-  #home .home-share-button{min-height:56px!important;font-size:16px!important}
-}
-</style>
