@@ -2915,97 +2915,75 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 
 <style>
-/* وصل لوحة الجزء السفلي مباشرة بنهاية صورة بابا نويل وإلغاء الفراغ الوسطي */
+/* تحسين الجزء السفلي: أزرار أقصر ومسافات أقل مع الحفاظ على وظائفها */
 #home .home-action-area{
   position:relative !important;
-  width:min(92%,500px) !important;
-  margin:clamp(-150px,-34.5vw,-105px) auto 30px !important;
-  padding:34px 16px 25px !important;
-  gap:14px !important;
-  border:3px solid #fff0b5 !important;
-  border-radius:28px !important;
+  width:min(90%,500px) !important;
+  margin:clamp(-112px,-29vw,-84px) auto 22px !important;
+  padding:27px 14px 17px !important;
+  gap:9px !important;
+  border:2px solid #fff0b5 !important;
+  border-radius:24px !important;
   background:
     radial-gradient(circle at 8% 18%,#fff8 0 3px,transparent 4px),
     radial-gradient(circle at 88% 28%,#fff9 0 3px,transparent 4px),
     radial-gradient(circle at 20% 82%,#ffe7a8 0 4px,transparent 5px),
     radial-gradient(circle at 78% 78%,#fff 0 3px,transparent 4px),
-    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.48),transparent 52%),
-    linear-gradient(145deg,#087fbd 0%,#1a9bc0 32%,#2768ad 68%,#713b91 100%) !important;
-  box-shadow:0 9px 0 #174675,0 15px 26px rgba(0,20,55,.36),inset 0 2px 0 #ffffffa8,inset 0 -5px 12px #082c5a44 !important;
+    linear-gradient(145deg,#087fbd 0%,#168eae 38%,#2768ad 72%,#633c87 100%) !important;
+  box-shadow:0 7px 0 #174675,0 12px 22px rgba(0,20,55,.34),inset 0 2px 0 #ffffffa8 !important;
 }
 #home .home-action-area::before{
   content:"🎄  🎁  ❄  ✨  🎅  ✨  ❄  🎁  🎄";
-  position:absolute;
-  top:5px;
-  left:0;right:0;
-  text-align:center;
-  color:#eaf8ff;
-  font-size:15px;
-  letter-spacing:9px;
-  text-shadow:0 2px 5px #001a38;
-  pointer-events:none;
+  position:absolute;top:4px;left:0;right:0;text-align:center;
+  color:#eaf8ff;font-size:13px;letter-spacing:6px;
+  text-shadow:0 2px 5px #001a38;pointer-events:none;
 }
 #home .home-admin-button,
 #home .home-phone-button,
 #home .home-share-button{
-  position:relative !important;
-  transform:translateY(0);
+  position:relative !important;transform:translateY(0);
   transition:transform .12s ease,filter .12s ease;
-  text-shadow:0 1px 1px rgba(0,0,0,.35) !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.28) !important;
 }
 #home .home-admin-button{
-  min-height:58px !important;
-  margin-top:8px !important;
-  border:2px solid #ffe9a6 !important;
-  border-radius:17px !important;
-  background:linear-gradient(180deg,#ffdb75 0%,#e39a24 48%,#a85c12 100%) !important;
-  color:#4a2108 !important;
-  font:900 21px Tahoma,Arial,sans-serif !important;
-  box-shadow:0 6px 0 #71380d,0 10px 15px #00152f99,inset 0 2px 2px #fff8 !important;
+  min-height:46px !important;margin-top:7px !important;
+  border:2px solid #ffe9a6 !important;border-radius:15px !important;
+  background:linear-gradient(180deg,#ffdf82 0%,#e9a12b 52%,#a85c12 100%) !important;
+  color:#4a2108 !important;font:900 18px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 4px 0 #71380d,0 7px 12px #00152f77,inset 0 2px 2px #fff8 !important;
 }
 #home .home-admin-name{
-  padding:9px 12px !important;
-  border:1px solid rgba(255,226,153,.85) !important;
-  border-radius:14px !important;
-  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(2,22,49,.35)) !important;
-  color:#fff0bd !important;
-  font:900 20px Tahoma,Arial,sans-serif !important;
-  text-shadow:0 2px 4px #00152f,0 0 10px rgba(255,218,129,.45) !important;
-  box-shadow:inset 0 1px 4px #ffffff35,0 4px 9px #00152f55 !important;
+  padding:5px 10px !important;border:1px solid rgba(255,226,153,.85) !important;
+  border-radius:12px !important;
+  background:linear-gradient(90deg,rgba(230,78,104,.72),rgba(40,123,192,.72)) !important;
+  color:#fff4d1 !important;font:900 16px Tahoma,Arial,sans-serif !important;
+  text-align:center;text-shadow:0 2px 4px #00152f !important;
+  box-shadow:inset 0 1px 4px #ffffff35,0 3px 7px #00152f44 !important;
 }
 #home .home-phone-button{
-  min-height:54px !important;
-  display:flex !important;
-  align-items:center !important;
-  justify-content:center !important;
-  border:2px solid #baffd1 !important;
-  border-radius:17px !important;
+  min-height:45px !important;display:flex !important;align-items:center !important;justify-content:center !important;
+  padding:8px 10px !important;border:2px solid #baffd1 !important;border-radius:15px !important;
   background:linear-gradient(180deg,#6af2a0 0%,#16a85b 52%,#08713b 100%) !important;
-  color:#fff !important;
-  font:900 21px Tahoma,Arial,sans-serif !important;
-  box-shadow:0 6px 0 #034b2a,0 10px 14px #00152f88,inset 0 2px 3px #ffffff70 !important;
+  color:#fff !important;font:900 18px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 4px 0 #034b2a,0 7px 11px #00152f66,inset 0 2px 3px #ffffff70 !important;
 }
 #home .home-share-button{
-  min-height:60px !important;
-  border:2px solid #ffd8ae !important;
-  border-radius:18px !important;
+  min-height:48px !important;padding:8px 10px !important;
+  border:2px solid #ffd8ae !important;border-radius:15px !important;
   background:linear-gradient(180deg,#ff9874 0%,#ed3944 50%,#a90e28 100%) !important;
-  color:#fff !important;
-  font:900 19px Tahoma,Arial,sans-serif !important;
-  box-shadow:0 6px 0 #650d20,0 10px 15px #00152f99,inset 0 2px 3px #ffffff65 !important;
+  color:#fff !important;font:900 17px Tahoma,Arial,sans-serif !important;
+  box-shadow:0 4px 0 #650d20,0 7px 12px #00152f77,inset 0 2px 3px #ffffff65 !important;
 }
-#home .home-admin-button:active,
-#home .home-phone-button:active,
-#home .home-share-button:active{
-  transform:translateY(4px) !important;
-  filter:brightness(1.08);
-  box-shadow:0 2px 0 #031b39,0 4px 8px #00152f88 !important;
+#home .home-admin-button:active,#home .home-phone-button:active,#home .home-share-button:active{
+  transform:translateY(3px) !important;filter:brightness(1.08);
+  box-shadow:0 1px 0 #031b39,0 3px 7px #00152f77 !important;
 }
 @media(max-width:380px){
-  #home .home-action-area{width:92% !important;margin-top:clamp(-150px,-34.5vw,-105px) !important;padding:23px 12px 17px !important;gap:12px !important;}
-  #home .home-admin-button{font-size:19px !important;}
-  #home .home-phone-button{font-size:19px !important;}
-  #home .home-share-button{font-size:17px !important;}
+  #home .home-action-area{width:90% !important;margin-top:clamp(-112px,-29vw,-84px) !important;padding:22px 11px 14px !important;gap:8px !important;}
+  #home .home-admin-button{font-size:17px !important;min-height:43px !important;}
+  #home .home-admin-name{font-size:15px !important;padding:4px 8px !important;}
+  #home .home-phone-button{font-size:17px !important;min-height:42px !important;}
+  #home .home-share-button{font-size:16px !important;min-height:45px !important;}
 }
 </style>
 
