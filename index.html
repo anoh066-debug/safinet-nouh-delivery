@@ -2987,5 +2987,92 @@ document.addEventListener('DOMContentLoaded',()=>{
 }
 </style>
 
+
+
+<style>
+/* توحيد أزرار أسفل الملصق مع بطاقات المحلات والمندوب والعميل في صورة بابا نويل */
+#home .home-action-area{
+  width:min(92%,500px) !important;
+  margin:0 auto 22px !important;
+  padding:30px 14px 20px !important;
+  gap:11px !important;
+  border:3px solid #ffe9a6 !important;
+  border-radius:28px !important;
+  background:
+    radial-gradient(circle at 12% 15%,rgba(255,255,255,.32) 0 2px,transparent 4px),
+    radial-gradient(circle at 86% 25%,rgba(255,232,160,.35) 0 3px,transparent 5px),
+    linear-gradient(145deg,#0756ad 0%,#087fbd 48%,#123d83 100%) !important;
+  box-shadow:0 7px 0 #08366d,0 13px 24px #001b4380,inset 0 3px 0 #ffffffa8 !important;
+}
+#home .home-action-area::before{
+  content:"🎄  🎁  ❄️  ✨  🎅  ✨  ❄️  🎁  🎄" !important;
+  top:5px !important;font-size:14px !important;letter-spacing:3px !important;
+  color:#fff5ce !important;text-shadow:0 2px 5px #00244d !important;
+}
+#home .home-admin-button,
+#home .home-admin-name,
+#home .home-phone-button,
+#home .home-share-button{
+  min-height:54px !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+  width:100% !important;padding:10px 12px !important;
+  border:3px solid #ffe8a0 !important;border-radius:24px !important;
+  font:900 18px Tahoma,Arial,sans-serif !important;
+  text-align:center !important;color:#fff !important;
+  text-shadow:0 2px 3px #001b3d99 !important;
+  box-shadow:0 5px 0 #06366a,0 8px 13px #00152f66,inset 0 3px 4px #ffffff85 !important;
+  position:relative !important;overflow:hidden !important;
+}
+#home .home-admin-button{
+  margin-top:7px !important;
+  background:linear-gradient(180deg,#63baff 0%,#087bd0 48%,#064b9e 100%) !important;
+  color:#fff !important;
+}
+#home .home-admin-name{
+  background:linear-gradient(180deg,#8bd2ff 0%,#267bc9 48%,#174c9d 100%) !important;
+  color:#fff !important;
+}
+#home .home-phone-button{
+  background:linear-gradient(180deg,#8af6b0 0%,#19b963 48%,#08723e 100%) !important;
+  border-color:#c9ffda !important;
+}
+#home .home-share-button{
+  background:linear-gradient(180deg,#ff9d82 0%,#f0444b 48%,#a90d32 100%) !important;
+  border-color:#ffe0b5 !important;
+}
+#home .home-admin-button::after,
+#home .home-admin-name::after,
+#home .home-phone-button::after,
+#home .home-share-button::after{
+  content:"";position:absolute;left:7px;right:7px;top:4px;height:38%;
+  border-radius:20px;background:linear-gradient(180deg,#ffffff70,#ffffff00);
+  pointer-events:none;
+}
+#home .home-admin-button:active,
+#home .home-phone-button:active,
+#home .home-share-button:active{
+  transform:translateY(3px) !important;filter:brightness(1.08);
+  box-shadow:0 2px 0 #06366a,0 4px 7px #00152f66 !important;
+}
+@media(max-width:380px){
+  #home .home-action-area{padding:27px 10px 16px !important;gap:9px !important;}
+  #home .home-admin-button,#home .home-admin-name,
+  #home .home-phone-button,#home .home-share-button{
+    min-height:48px !important;font-size:16px !important;border-radius:21px !important;
+  }
+}
+</style>
+
+
+<style>
+/* إزالة الفراغ بين ملصق بابا نوح وصندوق الأزرار السفلي */
+#home .winter-home.poster-home{
+  min-height:0 !important;
+  height:auto !important;
+}
+#home .home-action-area{
+  margin-top:0 !important;
+}
+</style>
 </body>
 </html>
